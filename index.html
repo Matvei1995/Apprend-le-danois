@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DanskBabbel - Apprendre le Danois avec IA</title>
+    <title>DanskBabbel - Apprendre & Comprendre le Danois</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -14,35 +14,54 @@
         .babbel-card:hover { transform: translateY(-2px); }
         .word-chip { user-select: none; transition: all 0.15s ease; }
         .word-chip:active { transform: scale(0.95); }
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(255, 90, 0, 0.45); }
+            70% { box-shadow: 0 0 0 14px rgba(255, 90, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 90, 0, 0); }
+        }
+        .mic-recording { animation: pulse-ring 1.4s infinite; background-color: #DC2626 !important; color: white !important; }
+        .speaking-wave { animation: pulse-ring 1.1s infinite; }
     </style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col pb-20 md:pb-0">
 
     <!-- BARRE DE NAVIGATION PRINCIPALE -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center space-x-2.5 shrink-0">
                 <div class="w-9 h-9 rounded-xl babbel-orange flex items-center justify-center text-white font-extrabold text-xl shadow-sm">D</div>
                 <span class="font-extrabold text-xl tracking-tight text-slate-900">dansk<span class="babbel-orange-text">+</span></span>
             </div>
 
             <!-- Navigation Desktop -->
             <nav class="hidden md:flex items-center space-x-1">
-                <button onclick="switchMainView('courses')" id="nav-courses" class="nav-btn px-4 py-2 rounded-lg font-bold text-sm bg-orange-50 text-[#FF5A00]">📚 Parcours</button>
-                <button onclick="switchMainView('ai-generator')" id="nav-ai-generator" class="nav-btn px-4 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100">✨ Créateur IA</button>
-                <button onclick="switchMainView('ai-tutor')" id="nav-ai-tutor" class="nav-btn px-4 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100">💬 Dialogue IA</button>
-                <button onclick="switchMainView('vocab')" id="nav-vocab" class="nav-btn px-4 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100">🗂️ Lexique</button>
+                <button onclick="switchMainView('courses')" id="nav-courses" class="nav-btn px-3.5 py-2 rounded-lg font-bold text-sm bg-orange-50 text-[#FF5A00]">Parcours</button>
+                <button onclick="switchMainView('oral-lab')" id="nav-oral-lab" class="nav-btn px-3.5 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100">Oral & Sons</button>
+                <button onclick="switchMainView('ai-generator')" id="nav-ai-generator" class="nav-btn px-3.5 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100">Créateur IA</button>
+                <button onclick="switchMainView('ai-tutor')" id="nav-ai-tutor" class="nav-btn px-3.5 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100">Dialogue IA</button>
+                <button onclick="switchMainView('vocab')" id="nav-vocab" class="nav-btn px-3.5 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100">Lexique</button>
             </nav>
 
-            <!-- Statut IA & Score -->
-            <div class="flex items-center space-x-3">
-                <div id="ai-status-badge" onclick="switchMainView('ai-generator')" class="cursor-pointer flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
+            <!-- Contrôle Vitesse Audio + Statut IA & Score -->
+            <div class="flex items-center space-x-2">
+                <!-- Sélecteur global de vitesse de prononciation -->
+                <div class="flex items-center bg-slate-100 border border-slate-200 rounded-full px-3 py-1" title="Vitesse de prononciation du danois">
+                    <span class="text-xs font-semibold text-slate-500 mr-1.5">Vitesse</span>
+                    <select id="global-speed-select" onchange="setSpeechRate(this.value)" class="bg-transparent text-xs font-extrabold text-slate-700 focus:outline-none cursor-pointer">
+                        <option value="0.55">0.55x (Très lent)</option>
+                        <option value="0.75">0.75x (Débutant)</option>
+                        <option value="0.9">0.90x (Normal)</option>
+                        <option value="1.05">1.05x (Natif)</option>
+                    </select>
+                </div>
+
+                <div id="ai-status-badge" onclick="switchMainView('ai-generator')" class="hidden sm:flex cursor-pointer items-center space-x-1.5 px-2.5 py-1.5 rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
                     <span id="ai-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
                     <span id="ai-status-text">IA locale</span>
                 </div>
-                <div class="flex items-center space-x-1 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
-                    <span>🔥</span>
-                    <span id="streak-score" class="font-extrabold text-xs text-amber-800">0</span>
+                <div class="flex items-center space-x-1.5 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
+                    <span class="text-[11px] font-bold text-amber-700">Points</span>
+                    <span id="streak-score" class="font-extrabold text-xs text-amber-900">0</span>
                 </div>
             </div>
         </div>
@@ -51,22 +70,38 @@
     <!-- CONTENU PRINCIPAL -->
     <main class="flex-grow max-w-4xl w-full mx-auto p-4 md:p-6">
 
-        <!-- VUE 1 : PARCOURS DE LEÇONS (STYLE BABBEL) -->
+        <!-- VUE 1 : PARCOURS DE LEÇONS (STYLE BABBEL + MODE ORAL) -->
         <section id="view-courses" class="main-view space-y-6">
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                    <div class="flex items-center space-x-2">
+                    <div class="flex items-center flex-wrap gap-2">
                         <span class="text-xs font-bold uppercase tracking-wider text-[#FF5A00] bg-orange-50 px-2.5 py-1 rounded-md">Niveau A1 - A2</span>
                         <span id="sync-badge" class="text-xs font-semibold text-slate-400">Synchronisation...</span>
+                        <span id="voice-badge" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">Voix da-DK</span>
                     </div>
                     <h1 class="text-2xl font-extrabold text-slate-900 mt-2">Votre parcours danois</h1>
-                    <p class="text-slate-500 text-sm mt-1">Apprenez avec des dialogues concrets, de la grammaire expliquée et votre IA locale.</p>
+                    <p class="text-slate-500 text-sm mt-1">Dialogues concrets, écoute à vitesse réglable, dictées auditives et prononciation au micro.</p>
                 </div>
                 <div class="flex flex-wrap gap-2 shrink-0">
+                    <button onclick="switchMainView('oral-lab')" class="text-xs font-extrabold bg-orange-50 hover:bg-orange-100 text-[#FF5A00] border border-orange-200 px-3.5 py-2.5 rounded-xl transition">
+                        Ouvrir le Labo Oral
+                    </button>
                     <button onclick="exportLessonsJSON()" title="Télécharger le fichier pour le mettre sur GitHub" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2.5 rounded-xl transition">
-                        📥 Exporter (danois-lessons-babbel.json)
+                        Exporter JSON
                     </button>
                 </div>
+            </div>
+
+            <!-- Bandeau découverte compréhension orale débutant -->
+            <div class="bg-gradient-to-r from-slate-900 to-slate-800 rounded-2xl p-5 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+                <div class="space-y-1">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-400">Spécial débutant • Comprendre le danois parlé</span>
+                    <h2 class="text-lg font-extrabold">Pourquoi le danois parlé est-il si différent de l'écrit ?</h2>
+                    <p class="text-xs text-slate-300">Entraînez votre oreille au « d doux », aux consonnes muettes, aux nombres inversés et réglez la vitesse de <strong class="text-white">0.55x 🐢</strong> à <strong class="text-white">1.05x ⚡</strong>.</p>
+                </div>
+                <button onclick="switchMainView('oral-lab')" class="px-4 py-2.5 babbel-orange text-white font-extrabold text-xs rounded-xl shrink-0 hover:opacity-95 transition shadow">
+                    Découvrir les sons ➔
+                </button>
             </div>
 
             <!-- Filtre par thème sur le parcours -->
@@ -82,13 +117,157 @@
             </div>
         </section>
 
-        <!-- VUE 2 : STUDIO IA LOCALE (GÉNÉRATEUR DE LEÇONS) -->
+        <!-- VUE 2 : LABO ORAL & SONS DU DANOIS (NOUVEAU) -->
+        <section id="view-oral-lab" class="main-view hidden space-y-6">
+            <!-- En-tête du Labo Oral avec réglage précis de vitesse -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-[#FF5A00] bg-orange-50 px-2.5 py-1 rounded-md">Entraînement Auditif & Vocal</span>
+                        <h1 class="text-2xl font-extrabold text-slate-900 mt-2">🎧 Labo Oral & Prononciation Danoise</h1>
+                        <p class="text-sm text-slate-500 mt-0.5">Apprivoisez les sons danois, entraînez votre oreille à différentes vitesses et testez votre prononciation.</p>
+                    </div>
+                    <!-- Panneau de vitesse précis -->
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 min-w-[250px]">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-extrabold uppercase text-slate-500">Vitesse d'écoute</span>
+                            <span id="lab-speed-label" class="text-xs font-extrabold text-[#FF5A00] bg-orange-50 px-2 py-0.5 rounded-md">0.75x • Débutant</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button onclick="setSpeechRate(0.55)" data-rate-btn="0.55" class="rate-pill py-1.5 px-2 rounded-lg text-xs font-extrabold border border-slate-200 bg-white hover:border-[#FF5A00]">🐢 0.55x</button>
+                            <button onclick="setSpeechRate(0.75)" data-rate-btn="0.75" class="rate-pill py-1.5 px-2 rounded-lg text-xs font-extrabold border border-slate-200 bg-white hover:border-[#FF5A00]">🚶 0.75x</button>
+                            <button onclick="setSpeechRate(0.9)" data-rate-btn="0.9" class="rate-pill py-1.5 px-2 rounded-lg text-xs font-extrabold border border-slate-200 bg-white hover:border-[#FF5A00]">🗣️ 0.90x</button>
+                            <button onclick="setSpeechRate(1.05)" data-rate-btn="1.05" class="rate-pill py-1.5 px-2 rounded-lg text-xs font-extrabold border border-slate-200 bg-white hover:border-[#FF5A00]">⚡ 1.05x</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sous-navigation du Labo Oral -->
+                <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                    <button onclick="switchOralTab('phonetics')" id="oral-tab-phonetics" class="oral-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-orange-50 text-[#FF5A00] border border-orange-200">🔤 Sons & Pièges</button>
+                    <button onclick="switchOralTab('minimal-pairs')" id="oral-tab-minimal-pairs" class="oral-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200">👂 Paires Minimales</button>
+                    <button onclick="switchOralTab('numbers')" id="oral-tab-numbers" class="oral-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200">🔢 Nombres, Prix & Heures</button>
+                    <button onclick="switchOralTab('free-practice')" id="oral-tab-free-practice" class="oral-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200">🎙️ Dictée, Écoute & Micro</button>
+                </div>
+            </div>
+
+            <!-- SOUS-ONGLET 1 : GUIDE INTERACTIF DES SONS & PIÈGES -->
+            <div id="oral-panel-phonetics" class="oral-panel space-y-6">
+                <!-- Testeur libre de prononciation mot à mot -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <label class="block text-xs font-extrabold uppercase text-slate-500 mb-2">🔍 Décomposeur vocal instantané (tapez ou collez du danois)</label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="custom-tts-input" type="text" value="Undskyld, kan du tale lidt langsommere?" oninput="renderCustomWordBreakdown()" placeholder="Écrivez une phrase en danois..." class="flex-grow px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:border-[#FF5A00]">
+                        <div class="flex gap-2 shrink-0">
+                            <button onclick="speakCustomInput(null)" class="px-4 py-2.5 babbel-orange text-white font-extrabold rounded-xl text-xs sm:text-sm shadow-sm hover:opacity-95">🔊 Écouter</button>
+                            <button onclick="speakCustomInput(0.5)" class="px-3.5 py-2.5 bg-amber-50 border border-amber-200 text-amber-900 font-extrabold rounded-xl text-xs sm:text-sm hover:bg-amber-100">🐢 0.5x</button>
+                        </div>
+                    </div>
+                    <div class="mt-2 flex flex-wrap gap-1.5">
+                        <button onclick="insertCharInInput('custom-tts-input', 'æ'); renderCustomWordBreakdown();" class="px-2.5 py-1 text-xs font-extrabold bg-slate-100 hover:bg-slate-200 rounded-lg">æ</button>
+                        <button onclick="insertCharInInput('custom-tts-input', 'ø'); renderCustomWordBreakdown();" class="px-2.5 py-1 text-xs font-extrabold bg-slate-100 hover:bg-slate-200 rounded-lg">ø</button>
+                        <button onclick="insertCharInInput('custom-tts-input', 'å'); renderCustomWordBreakdown();" class="px-2.5 py-1 text-xs font-extrabold bg-slate-100 hover:bg-slate-200 rounded-lg">å</button>
+                        <span class="text-xs text-slate-400 self-center ml-2">Cliquez sur chaque mot ci-dessous pour l'entendre isolément :</span>
+                    </div>
+                    <div id="custom-word-chips" class="mt-3 flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- Cartes des règles phonétiques clés -->
+                <div id="phonetics-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+                <!-- Tableau Écrit vs Réalité Orale -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                    <div class="mb-4">
+                        <span class="text-xs font-extrabold uppercase text-[#FF5A00]">Déclic Compréhension</span>
+                        <h3 class="text-lg font-extrabold text-slate-900">Écrit vs Danois réellement parlé dans la rue</h3>
+                        <p class="text-xs text-slate-500">En conversation normale, les Danois « avalent » les fins de mots. Comparez la version lente 🐢 et la vitesse native ⚡ :</p>
+                    </div>
+                    <div id="spoken-reductions-list" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- SOUS-ONGLET 2 : PAIRES MINIMALES (DISCRIMINATION AUDITIVE) -->
+            <div id="oral-panel-minimal-pairs" class="oral-panel hidden">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 max-w-2xl mx-auto space-y-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase text-[#FF5A00]">Discrimination Auditive</span>
+                            <h3 class="text-xl font-extrabold text-slate-900">👂 Quel mot avez-vous entendu ?</h3>
+                            <p class="text-xs text-slate-500">Affinez votre oreille sur les voyelles nordiques (æ, ø, å, y) et les consonnes douces.</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs font-bold text-slate-400 block">Score Oreille</span>
+                            <span id="mp-score" class="text-lg font-extrabold text-emerald-600">0 / 0</span>
+                        </div>
+                    </div>
+
+                    <div id="mp-Arena" class="space-y-6"></div>
+                </div>
+            </div>
+
+            <!-- SOUS-ONGLET 3 : NOMBRES, PRIX & HEURES À L'OREILLE -->
+            <div id="oral-panel-numbers" class="oral-panel hidden space-y-6">
+                <!-- Quiz Audio Chiffres/Prix/Heures -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 max-w-2xl mx-auto space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase text-[#FF5A00]">Survie Caisse & Gare</span>
+                            <h3 class="text-xl font-extrabold text-slate-900">🔢 Comprendre les nombres & prix à l'oral</h3>
+                        </div>
+                        <select id="number-quiz-mode" onchange="nextNumberChallenge()" class="p-2 rounded-xl border border-slate-300 text-xs font-extrabold bg-slate-50">
+                            <option value="all">Tout (Nombres, Prix, Heures)</option>
+                            <option value="0-20">Débutant : Chiffres 0 à 20</option>
+                            <option value="21-99">Intermédiaire : Dizaines inversées (21-99)</option>
+                            <option value="prices">Au supermarché : Prix en kroner</option>
+                            <option value="time">Rendez-vous : L'heure danoise</option>
+                        </select>
+                    </div>
+
+                    <div id="number-quiz-arena" class="space-y-5"></div>
+                </div>
+
+                <!-- Mémo interactif du système vigésimal danois -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                    <h4 class="font-extrabold text-slate-900 text-base">💡 Le secret des nombres danois (cliquez pour écouter)</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        À partir de 21, le danois place <strong>l'unité avant la dizaine</strong> reliée par <em>« og »</em> (prononcé « o ») : <strong>25</strong> = <em>fem-og-tyve</em> (cinq-et-vingt). À partir de 50, les dizaines sont basées sur des multiples de 20 (comme notre « quatre-vingts ») :
+                    </p>
+                    <div id="numbers-cheat-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+                </div>
+            </div>
+
+            <!-- SOUS-ONGLET 4 : STUDIO D'ENTRAÎNEMENT LIBRE (ÉCOUTE, DICTÉE, MICRO) -->
+            <div id="oral-panel-free-practice" class="oral-panel hidden">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 max-w-2xl mx-auto space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase text-[#FF5A00]">Entraînement Intensif</span>
+                            <h3 class="text-xl font-extrabold text-slate-900">🎙️ Studio Oral sur vos Leçons</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <select id="studio-mode-select" onchange="nextStudioExercise()" class="p-2 rounded-xl border border-slate-300 text-xs font-extrabold bg-slate-50">
+                                <option value="listening">🎧 Écoute aveugle (Audio ➔ Sens)</option>
+                                <option value="dictation">✍️ Dictée danoise (Audio ➔ Écrit)</option>
+                                <option value="speaking">🎙️ Prononciation au Micro (Shadowing)</option>
+                            </select>
+                            <select id="studio-cat-select" onchange="nextStudioExercise()" class="p-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                                <option value="ALL">Tous les thèmes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="studio-exercise-arena" class="space-y-5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VUE 3 : STUDIO IA LOCALE (GÉNÉRATEUR DE LEÇONS) -->
         <section id="view-ai-generator" class="main-view hidden space-y-6">
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
                     <div>
                         <h2 class="text-xl font-extrabold text-slate-900">✨ Générateur de Leçons (IA Locale)</h2>
-                        <p class="text-sm text-slate-500">Créez une leçon complète type Babbel sur mesure grâce à votre serveur Ollama.</p>
+                        <p class="text-sm text-slate-500">Créez une leçon complète avec phonétique et exercices oraux grâce à votre serveur Ollama.</p>
                     </div>
                     <button onclick="checkOllamaConnection()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold text-slate-700 transition">🔄 Tester connexion</button>
                 </div>
@@ -112,57 +291,77 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div class="sm:col-span-2">
                             <label class="block text-sm font-bold text-slate-700 mb-1">Sujet de la leçon</label>
-                            <input id="lesson-topic" type="text" placeholder="Ex: Acheter des fruits au marché, Rendez-vous chez le médecin..." class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#FF5A00]">
+                            <input id="lesson-topic" type="text" placeholder="Ex: Commander dans une boulangerie danoise, Parler de la météo..." class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#FF5A00]">
                         </div>
                         <div>
                             <label class="block text-sm font-bold text-slate-700 mb-1">Catégorie</label>
-                            <input id="lesson-cat" type="text" placeholder="Ex: Santé, Fruits, Tech..." class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#FF5A00]">
+                            <input id="lesson-cat" type="text" placeholder="Ex: Compréhension Orale, Santé..." class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#FF5A00]">
                         </div>
                     </div>
 
                     <div class="flex flex-wrap gap-2">
                         <span class="text-xs text-slate-400 font-semibold self-center">Idées rapides :</span>
+                        <button onclick="setTopic('Petites phrases courtes de politesse et réactions orales au quotidien', 'Compréhension Orale')" class="text-xs bg-orange-50 text-[#FF5A00] px-3 py-1.5 rounded-full font-semibold hover:bg-orange-100">🎧 Réflexes oraux</button>
                         <button onclick="setTopic('Acheter des fruits et légumes bio au supermarché', 'Fruits & Courses')" class="text-xs bg-orange-50 text-[#FF5A00] px-3 py-1.5 rounded-full font-semibold hover:bg-orange-100">🍎 Fruits & Courses</button>
                         <button onclick="setTopic('Expliquer des symptômes à la pharmacie ou au médecin', 'Santé')" class="text-xs bg-orange-50 text-[#FF5A00] px-3 py-1.5 rounded-full font-semibold hover:bg-orange-100">🩺 Santé & Pharmacie</button>
-                        <button onclick="setTopic('Visiter un appartement à louer au Danemark', 'Expatriation & Animaux')" class="text-xs bg-orange-50 text-[#FF5A00] px-3 py-1.5 rounded-full font-semibold hover:bg-orange-100">🏡 Visiter un appartement</button>
                         <button onclick="setTopic('Discuter d\'architecture logicielle et de développement web', 'Tech & Travail')" class="text-xs bg-orange-50 text-[#FF5A00] px-3 py-1.5 rounded-full font-semibold hover:bg-orange-100">💻 Tech & Code</button>
                     </div>
 
                     <button id="btn-generate-lesson" onclick="generateLessonWithAI()" class="w-full py-3.5 babbel-orange text-white font-extrabold rounded-xl shadow-md hover:opacity-95 transition flex items-center justify-center space-x-2">
-                        <span>Générer la leçon avec mon IA locale</span>
+                        <span>Générer la leçon + guide phonétique avec mon IA locale</span>
                     </button>
 
                     <div id="ai-gen-status" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm font-medium text-center animate-pulse">
-                        🧠 Votre IA locale rédige la leçon, les phrases de contexte et les notes grammaticales...
+                        🧠 Votre IA locale rédige la leçon, la phonétique figurée et les exercices oraux...
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- VUE 3 : TUTEUR DIALOGUE IA (ROLEPLAY BABBEL LIVE) -->
+        <!-- VUE 4 : TUTEUR DIALOGUE IA (ROLEPLAY VOCAL & ÉCRIT) -->
         <section id="view-ai-tutor" class="main-view hidden">
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-[70vh]">
-                <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-[74vh]">
+                <div class="p-4 bg-slate-900 text-white flex flex-wrap justify-between items-center gap-2">
                     <div>
-                        <h2 class="font-bold text-base">💬 Freja — Tutrice Danoise IA</h2>
-                        <p class="text-xs text-slate-400">Écrivez en danois (ou français). Elle vous répond et corrige vos fautes.</p>
+                        <h2 class="font-bold text-base">💬 Freja — Tutrice Danoise IA (Écrit & Oral)</h2>
+                        <p class="text-xs text-slate-400">Parlez au micro ou écrivez en danois. Freja vous répond, prononce et vous corrige.</p>
                     </div>
-                    <button onclick="resetChat()" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Nouveau dialogue</button>
+                    <div class="flex items-center space-x-2">
+                        <label class="flex items-center space-x-1.5 text-xs bg-slate-800 px-2.5 py-1.5 rounded-lg cursor-pointer">
+                            <input id="chat-autoplay" type="checkbox" checked class="accent-[#FF5A00]">
+                            <span>🔊 Voix auto</span>
+                        </label>
+                        <button onclick="resetChat()" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Nouveau</button>
+                    </div>
                 </div>
 
                 <div id="chat-messages" class="flex-grow p-4 overflow-y-auto space-y-4 bg-slate-50"></div>
 
-                <div class="p-3 bg-white border-t border-slate-200 flex space-x-2">
-                    <input id="chat-input" type="text" onkeydown="if(event.key==='Enter') sendChatMessage()" placeholder="Écrivez en danois (ex: Hej, jeg hedder...)" class="flex-grow px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#FF5A00]">
-                    <button onclick="sendChatMessage()" class="px-5 py-2.5 babbel-orange text-white font-bold rounded-xl text-sm hover:opacity-95 transition">Envoyer</button>
+                <div class="p-3 bg-white border-t border-slate-200 space-y-2">
+                    <div class="flex space-x-2">
+                        <button id="btn-chat-mic" onclick="dictateToChat()" title="Dicter en danois au microphone" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm transition shrink-0">
+                            🎙️
+                        </button>
+                        <input id="chat-input" type="text" onkeydown="if(event.key==='Enter') sendChatMessage()" placeholder="Parlez 🎙️ ou écrivez en danois (ex: Hej, jeg hedder...)" class="flex-grow px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#FF5A00]">
+                        <button onclick="sendChatMessage()" class="px-5 py-2.5 babbel-orange text-white font-bold rounded-xl text-sm hover:opacity-95 transition shrink-0">Envoyer</button>
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <span class="text-[11px] text-slate-400 font-semibold mr-1">Lettres danoises :</span>
+                        <button onclick="insertCharInInput('chat-input', 'æ')" class="px-2 py-0.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 rounded">æ</button>
+                        <button onclick="insertCharInInput('chat-input', 'ø')" class="px-2 py-0.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 rounded">ø</button>
+                        <button onclick="insertCharInInput('chat-input', 'å')" class="px-2 py-0.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 rounded">å</button>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- VUE 4 : LEXIQUE COMPLET -->
+        <!-- VUE 5 : LEXIQUE COMPLET AVEC ÉCOUTE LENTE & NORMALE -->
         <section id="view-vocab" class="main-view hidden space-y-4">
             <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
-                <h2 class="text-xl font-extrabold text-slate-900">🗂️ Tout le vocabulaire des leçons</h2>
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900">🗂️ Tout le vocabulaire des leçons</h2>
+                    <p class="text-xs text-slate-500">Comparez la vitesse choisie (🔊) et la vitesse très lente 0.5x (🐢) sur chaque expression.</p>
+                </div>
                 <select id="vocab-filter" onchange="renderVocabList()" class="p-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
                     <option value="ALL">Toutes les catégories</option>
                 </select>
@@ -172,21 +371,28 @@
 
     </main>
 
-    <!-- LECTEUR DE LEÇON PLEIN ÉCRAN (L'EXPÉRIENCE BABBEL) -->
+    <!-- LECTEUR DE LEÇON PLEIN ÉCRAN (AVEC CONTRÔLE DE VITESSE INTÉGRÉ) -->
     <div id="lesson-player" class="fixed inset-0 bg-[#F7F5F2] z-50 hidden flex-col">
-        <div class="bg-white border-b border-slate-200 px-4 h-16 flex items-center justify-between max-w-3xl w-full mx-auto md:mt-4 md:rounded-t-2xl">
-            <button onclick="closeLesson()" class="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 font-bold text-lg">✕</button>
-            <div class="flex-grow mx-6 bg-slate-200 h-2.5 rounded-full overflow-hidden">
+        <div class="bg-white border-b border-slate-200 px-4 h-16 flex items-center justify-between max-w-3xl w-full mx-auto md:mt-4 md:rounded-t-2xl gap-2">
+            <button onclick="closeLesson()" class="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 font-bold text-lg shrink-0">✕</button>
+            <div class="flex-grow mx-2 sm:mx-4 bg-slate-200 h-2.5 rounded-full overflow-hidden">
                 <div id="lesson-progress-bar" class="babbel-orange h-full transition-all duration-300" style="width: 10%"></div>
             </div>
-            <span id="lesson-step-counter" class="text-xs font-extrabold text-slate-500">1/8</span>
+            <!-- Sélecteur de vitesse directement dans la leçon -->
+            <select id="player-speed-select" onchange="setSpeechRate(this.value)" class="bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-xs font-extrabold text-slate-700 focus:outline-none shrink-0" title="Changer la vitesse de prononciation">
+                <option value="0.55">🐢 0.55x</option>
+                <option value="0.75">🚶 0.75x</option>
+                <option value="0.9">🗣️ 0.90x</option>
+                <option value="1.05">⚡ 1.05x</option>
+            </select>
+            <span id="lesson-step-counter" class="text-xs font-extrabold text-slate-500 shrink-0">1/8</span>
         </div>
 
-        <div class="flex-grow max-w-3xl w-full mx-auto bg-white md:mb-4 md:rounded-b-2xl shadow-sm flex flex-col justify-between p-6 overflow-y-auto">
-            <div id="exercise-container" class="my-auto py-4"></div>
+        <div class="flex-grow max-w-3xl w-full mx-auto bg-white md:mb-4 md:rounded-b-2xl shadow-sm flex flex-col justify-between p-5 sm:p-6 overflow-y-auto">
+            <div id="exercise-container" class="my-auto py-3"></div>
 
             <div id="exercise-footer" class="pt-4 border-t border-slate-100">
-                <div id="feedback-banner" class="hidden mb-4 p-4 rounded-xl font-bold text-sm flex items-center justify-between"></div>
+                <div id="feedback-banner" class="hidden mb-4 p-4 rounded-xl font-bold text-sm flex flex-wrap items-center justify-between gap-2"></div>
                 <button id="btn-action-step" onclick="handleStepAction()" class="w-full py-4 babbel-orange text-white font-extrabold rounded-xl shadow-md hover:opacity-95 transition text-base">
                     Continuer
                 </button>
@@ -196,30 +402,363 @@
 
     <!-- NAVIGATION MOBILE BASSE -->
     <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around py-2 z-30">
-        <button onclick="switchMainView('courses')" class="flex flex-col items-center p-1 text-xs font-bold text-[#FF5A00]"><span>📚</span><span>Cours</span></button>
-        <button onclick="switchMainView('ai-generator')" class="flex flex-col items-center p-1 text-xs font-bold text-slate-500"><span>✨</span><span>Créer IA</span></button>
-        <button onclick="switchMainView('ai-tutor')" class="flex flex-col items-center p-1 text-xs font-bold text-slate-500"><span>💬</span><span>Tuteur</span></button>
-        <button onclick="switchMainView('vocab')" class="flex flex-col items-center p-1 text-xs font-bold text-slate-500"><span>🗂️</span><span>Lexique</span></button>
+        <button onclick="switchMainView('courses')" id="mnav-courses" class="mnav-btn flex flex-col items-center p-1 text-[11px] font-bold text-[#FF5A00]"><span>📚</span><span>Cours</span></button>
+        <button onclick="switchMainView('oral-lab')" id="mnav-oral-lab" class="mnav-btn flex flex-col items-center p-1 text-[11px] font-bold text-slate-500"><span>🎧</span><span>Oral</span></button>
+        <button onclick="switchMainView('ai-generator')" id="mnav-ai-generator" class="mnav-btn flex flex-col items-center p-1 text-[11px] font-bold text-slate-500"><span>✨</span><span>Créer IA</span></button>
+        <button onclick="switchMainView('ai-tutor')" id="mnav-ai-tutor" class="mnav-btn flex flex-col items-center p-1 text-[11px] font-bold text-slate-500"><span>💬</span><span>Tuteur</span></button>
+        <button onclick="switchMainView('vocab')" id="mnav-vocab" class="mnav-btn flex flex-col items-center p-1 text-[11px] font-bold text-slate-500"><span>🗂️</span><span>Lexique</span></button>
     </nav>
 
     <script>
-        // Leçons de secours si le fichier JSON n'est pas encore sur GitHub
+        // ========================================================
+        // UTILITAIRES SÛRS & ÉCHAPPEMENT HTML
+        // ========================================================
+        function escapeHTML(str) {
+            if (typeof str !== 'string') return '';
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
+        // Délégation globale pour tous les boutons audio [data-speak]
+        document.addEventListener('click', (e) => {
+            const speakBtn = e.target.closest('[data-speak]');
+            if (speakBtn) {
+                e.stopPropagation();
+                const txt = speakBtn.getAttribute('data-speak');
+                const customRate = speakBtn.getAttribute('data-rate');
+                speakDanish(txt, customRate ? parseFloat(customRate) : null);
+            }
+        });
+
+        function insertCharInInput(inputId, char) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const start = input.selectionStart ?? input.value.length;
+            const end = input.selectionEnd ?? input.value.length;
+            input.value = input.value.slice(0, start) + char + input.value.slice(end);
+            input.focus();
+            input.setSelectionRange(start + char.length, start + char.length);
+        }
+
+        // Normalisation souple pour comparer du danois à l'écrit ou au micro
+        function normalizeDanish(str) {
+            return (str || '')
+                .toLowerCase()
+                .replace(/[.,?!;:«»"()\-]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        // Calcul de similarité (0 à 100%) entre la prononciation reconnue et la phrase attendue
+        function computeSimilarity(a, b) {
+            const s1 = normalizeDanish(a);
+            const s2 = normalizeDanish(b);
+            if (!s1 && !s2) return 100;
+            if (!s1 || !s2) return 0;
+            if (s1 === s2) return 100;
+
+            const m = s1.length, n = s2.length;
+            const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+            for (let i = 0; i <= m; i++) dp[i][0] = i;
+            for (let j = 0; j <= n; j++) dp[0][j] = j;
+            for (let i = 1; i <= m; i++) {
+                for (let j = 1; j <= n; j++) {
+                    const cost = s1[i - 1] === s2[j - 1] ? 0 : 1;
+                    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+                }
+            }
+            return Math.max(0, Math.round((1 - dp[m][n] / Math.max(m, n)) * 100));
+        }
+
+        // Détection automatique d'indices de prononciation pour débutants sur une phrase danoise
+        function getPronunciationBadges(danishText) {
+            const badges = [];
+            const lower = danishText.toLowerCase();
+            if (/\bhv|\bhj/.test(lower)) {
+                badges.push({ icon: "🔇", label: "h muet (hv/hj)", tip: "Devant 'v' ou 'j' (hvad, hvor, hjem), le 'h' ne se prononce jamais !" });
+            }
+            if (/[æøå]/.test(lower)) {
+                badges.push({ icon: "🔤", label: "Voyelles nordiques", tip: "æ ≈ 'è' ouvert • ø ≈ 'eu' (peu/beurre) • å ≈ 'o' ouvert (port)." });
+            }
+            if (/[aeiouyæøå]d([aeiouyæøå]|\b)/.test(lower)) {
+                badges.push({ icon: "👅", label: "d doux (blødt d)", tip: "Après une voyelle, le 'd' danois s'adoucit (pointe de la langue derrière les dents du bas)." });
+            }
+            if (/\b(og|dag|mig|dig|sig)\b|ig\b/.test(lower)) {
+                badges.push({ icon: "💨", label: "g final muet", tip: "Dans 'og' (prononcé 'o'), 'dag' ('dè') ou les fins en '-ig' ('rolig' → 'roli'), le 'g' disparaît." });
+            }
+            if (/(nd|ld|rd|dt)\b/.test(lower)) {
+                badges.push({ icon: "🔇", label: "d muet final", tip: "Après n, l, r ou devant t (hund, kold, lidt, undskyld), le 'd' est muet." });
+            }
+            return badges;
+        }
+
+        // ========================================================
+        // DONNÉES DE SECOURS ENRICHIES (FONCTIONNE MÊME EN FILE://)
+        // ========================================================
         const fallbackLessons = [
             {
-                id: "lesson-1",
-                title: "Premiers pas & Présentations",
-                category: "Bases & Quotidien",
-                level: "A1.1",
-                description: "Saluer, se présenter et parler de son métier naturellement.",
-                items: [
-                    {
-                        danois: "Hej, jeg hedder Matvei",
-                        francais: "Bonjour, je m'appelle Matvei",
-                        exemple: "Hej, jeg hedder Matvei, og jeg kommer fra Frankrig.",
-                        exemple_fr: "Bonjour, je m'appelle Matvei et je viens de France.",
-                        note: "En danois, le verbe « hedde » signifie « s'appeler »."
-                    }
-                ]
+                        "id": "lesson-1",
+                        "title": "Premiers pas & Présentations",
+                        "category": "Bases & Quotidien",
+                        "level": "A1.1",
+                        "description": "Saluer, se présenter et parler de son métier naturellement.",
+                        "items": [
+                                    {
+                                                "danois": "Hej, jeg hedder Matvei",
+                                                "phonetique": "Haï, ya hé-ðɐ Matvei",
+                                                "francais": "Bonjour, je m'appelle Matvei",
+                                                "exemple": "Hej, jeg hedder Matvei, og jeg kommer fra Frankrig.",
+                                                "exemple_fr": "Bonjour, je m'appelle Matvei et je viens de France.",
+                                                "note": "En danois, « jeg » se prononce « yaï » (ou « ya » à vitesse rapide) et le double 'dd' de « hedder » est un 'd' doux (langue derrière les dents du bas, proche du 'th' anglais de 'the')."
+                                    },
+                                    {
+                                                "danois": "Jeg arbejder som webudvikler",
+                                                "phonetique": "Yaï ar-baï-dɐ som vèb-ouð-vik-lɐ",
+                                                "francais": "Je travaille comme développeur web",
+                                                "exemple": "Hvad laver du? Jeg arbejder som webudvikler.",
+                                                "exemple_fr": "Que fais-tu dans la vie ? Je travaille comme développeur web.",
+                                                "note": "Pas d'article devant les professions en danois ! Dans « Hvad » (quoi), le 'h' est totalement muet et le 'd' final ne se prononce presque pas (« va »)."
+                                    },
+                                    {
+                                                "danois": "Tak for i dag",
+                                                "phonetique": "Tak fo i dè",
+                                                "francais": "Merci pour aujourd'hui",
+                                                "exemple": "Det var hyggeligt! Tak for i dag.",
+                                                "exemple_fr": "C'était très sympa ! Merci pour aujourd'hui.",
+                                                "note": "Expression culturelle incontournable au Danemark en se quittant. Attention : le 'g' de « dag » est muet, on entend presque « dè » !"
+                                    }
+                        ]
+            },
+            {
+                        "id": "lesson-6",
+                        "title": "Survie Orale : Comprendre & Faire répéter",
+                        "category": "Compréhension Orale",
+                        "level": "A1.1",
+                        "description": "Les phrases réflexes indispensables pour ralentir votre interlocuteur et débuter à l'oral.",
+                        "items": [
+                                    {
+                                                "danois": "Kan du tale lidt langsommere?",
+                                                "phonetique": "Kan dou tè-le lit lang-som-mɐ-ɐ ?",
+                                                "francais": "Peux-tu parler un peu plus lentement ?",
+                                                "exemple": "Undskyld, jeg lærer dansk. Kan du tale lidt langsommere?",
+                                                "exemple_fr": "Excusez-moi, j'apprends le danois. Peux-tu parler un peu plus lentement ?",
+                                                "note": "Phrase magique au Danemark ! Dans « lidt » (un peu) et « undskyld » (pardon), le 'd' final est muet : on dit « lit » et « on-skul »."
+                                    },
+                                    {
+                                                "danois": "Undskyld, hvad sagde du?",
+                                                "phonetique": "On-skul, va sè-e dou ?",
+                                                "francais": "Excuse-moi, qu'as-tu dit ?",
+                                                "exemple": "Undskyld, hvad sagde du? Jeg hørte det ikke.",
+                                                "exemple_fr": "Excuse-moi, qu'as-tu dit ? Je ne l'ai pas entendu.",
+                                                "note": "Piège fréquent à l'écoute : « sagde » (a dit) s'écrit avec 'gd', mais les deux consonnes sont muettes ! À l'oral, on entend simplement « sè »."
+                                    },
+                                    {
+                                                "danois": "Jeg forstår lidt dansk",
+                                                "phonetique": "Yaï fo-stoˀ lit dansk",
+                                                "francais": "Je comprends un peu le danois",
+                                                "exemple": "Jeg forstår lidt dansk, men det er svært at udtale.",
+                                                "exemple_fr": "Je comprends un peu le danois, mais c'est difficile à prononcer.",
+                                                "note": "La lettre « å » dans « forstår » se prononce comme un 'o' ouvert français (comme dans 'port'), suivi d'un petit coup de glotte typique appelé le « stød »."
+                                    },
+                                    {
+                                                "danois": "Hvad betyder det på dansk?",
+                                                "phonetique": "Va bé-tu-ðɐ dé po dansk ?",
+                                                "francais": "Qu'est-ce que ça veut dire en danois ?",
+                                                "exemple": "Undskyld, hvad betyder det ord på dansk?",
+                                                "exemple_fr": "Excusez-moi, que signifie ce mot en danois ?",
+                                                "note": "Dans « det » (cela/ce), le 't' final est toujours muet : « det » se prononce exactement comme le français « dé »."
+                                    }
+                        ]
+            },
+            {
+                        "id": "lesson-7",
+                        "title": "Prix, Nombres & Heures à l'oreille",
+                        "category": "Compréhension Orale",
+                        "level": "A1.2",
+                        "description": "Comprendre un prix en caisse, les nombres inversés et l'heure au quotidien.",
+                        "items": [
+                                    {
+                                                "danois": "Hvad koster det i alt?",
+                                                "phonetique": "Va kos-tɐ dé i alt ?",
+                                                "francais": "Combien cela coûte-t-il au total ?",
+                                                "exemple": "En kaffe og et brød, tak. Hvad koster det i alt?",
+                                                "exemple_fr": "Un café et un pain, merci. Combien cela coûte-t-il au total ?",
+                                                "note": "À la caisse, le caissier annonce souvent directement le montant suivi de « kroner » (couronnes) ou « tak »."
+                                    },
+                                    {
+                                                "danois": "Det bliver femogtyve kroner",
+                                                "phonetique": "Dé bli-ɐ fèm-o-tu-ve kro-nɐ",
+                                                "francais": "Cela fait vingt-cinq couronnes",
+                                                "exemple": "Det bliver femogtyve kroner. Vil du betale med kort?",
+                                                "exemple_fr": "Cela fait vingt-cinq couronnes. Voulez-vous payer par carte ?",
+                                                "note": "En danois, on dit l'unité AVANT la dizaine : « fem-og-tyve » = « cinq-et-vingt » (25). À l'oral, « og » (et) se prononce « o »."
+                                    },
+                                    {
+                                                "danois": "Vi mødes klokken halv otte",
+                                                "phonetique": "Vi meu-ðès klo-kèn hal å-de",
+                                                "francais": "On se retrouve à sept heures et demie",
+                                                "exemple": "Vi mødes foran stationen klokken halv otte.",
+                                                "exemple_fr": "On se retrouve devant la gare à sept heures et demie.",
+                                                "note": "Attention aux demi-heures ! « Halv otte » (demi de huit) signifie 7h30 (la moitié vers 8h), et non 8h30 !"
+                                    },
+                                    {
+                                                "danois": "Kan jeg betale med kort?",
+                                                "phonetique": "Kan yaï bé-tè-le mèð kort ?",
+                                                "francais": "Puis-je payer par carte ?",
+                                                "exemple": "Jeg har ingen kontanter. Kan jeg betale med kort?",
+                                                "exemple_fr": "Je n'ai pas d'espèces. Puis-je payer par carte ?",
+                                                "note": "Dans « med » (avec), le 'd' est doux (ou presque muet à vitesse rapide : « mè »)."
+                                    }
+                        ]
+            },
+            {
+                        "id": "lesson-2",
+                        "title": "S'installer au Danemark & Vie pratique",
+                        "category": "Expatriation & Animaux",
+                        "level": "A1.2",
+                        "description": "Chercher un logement, démarches à la Kommune et vie avec son chien.",
+                        "items": [
+                                    {
+                                                "danois": "Vi leder efter en lejlighed",
+                                                "phonetique": "Vi lé-ðɐ èf-tɐ èn laï-li-hèð",
+                                                "francais": "Nous cherchons un appartement",
+                                                "exemple": "Vi leder efter en lys lejlighed, hvor hunde er tilladt.",
+                                                "exemple_fr": "Nous cherchons un appartement lumineux où les chiens sont autorisés.",
+                                                "note": "Le verbe « at lede efter » signifie « chercher ». Dans « lejlighed », 'ej' se prononce 'aï' et le 'g' central est muet !"
+                                    },
+                                    {
+                                                "danois": "Min hund er meget rolig",
+                                                "phonetique": "Min houn èr ma-èt ro-li",
+                                                "francais": "Mon chien est très calme",
+                                                "exemple": "Bare rolig, min hund er meget rolig og venlig.",
+                                                "exemple_fr": "Pas d'inquiétude, mon chien est très calme et amical.",
+                                                "note": "À l'oral : le 'd' de « hund » est muet (« houn »), « meget » (très) se prononce « ma-èt » (g muet), et le 'g' final de « rolig » ne se prononce pas (« ro-li »)."
+                                    },
+                                    {
+                                                "danois": "Jeg skal gå en tur med hunden",
+                                                "phonetique": "Yaï skal go èn tour mèð hou-nèn",
+                                                "francais": "Je dois promener le chien",
+                                                "exemple": "Jeg skal ud at gå en tur med hunden i parken.",
+                                                "exemple_fr": "Je dois sortir promener le chien dans le parc.",
+                                                "note": "En danois, l'article défini (« le ») se colle à la fin du mot : « en hund » (un chien) devient « hunden » (le chien)."
+                                    },
+                                    {
+                                                "danois": "Jeg skal have et CPR-nummer",
+                                                "phonetique": "Yaï skal ha èt sé-pé-èr no-mɐ",
+                                                "francais": "Je dois obtenir un numéro CPR",
+                                                "exemple": "Jeg har en aftale hos kommunen for at få et CPR-nummer.",
+                                                "exemple_fr": "J'ai rendez-vous à la mairie pour obtenir un numéro CPR.",
+                                                "note": "Astuce d'écoute : le verbe « have » (avoir) perd presque toujours son 've' à l'oral et se prononce simplement « ha » !"
+                                    }
+                        ]
+            },
+            {
+                        "id": "lesson-3",
+                        "title": "Alimentation, Café & Sport",
+                        "category": "Mode de vie",
+                        "level": "A1.3",
+                        "description": "Commander végan/sans gluten, acheter du café et aller à la salle.",
+                        "items": [
+                                    {
+                                                "danois": "Har I veganske muligheder?",
+                                                "phonetique": "Ha i vé-gèn-ske mou-li-hè-ðɐ ?",
+                                                "francais": "Avez-vous des options véganes ?",
+                                                "exemple": "Undskyld, jeg er vegetar. Har I veganske muligheder på menuen?",
+                                                "exemple_fr": "Excusez-moi, je suis végétarien. Avez-vous des options véganes au menu ?",
+                                                "note": "En danois, « I » (toujours avec une majuscule) correspond au « vous » pluriel, utilisé quand on s'adresse à un restaurant ou une boutique."
+                                    },
+                                    {
+                                                "danois": "Er det uden gluten og uden æg?",
+                                                "phonetique": "Èr dé ou-ðèn glou-tèn o ou-ðèn èg ?",
+                                                "francais": "Est-ce sans gluten et sans œufs ?",
+                                                "exemple": "Denne kage ser god ud, men er det uden gluten og uden æg?",
+                                                "exemple_fr": "Ce gâteau a l'air bon, mais est-ce sans gluten et sans œufs ?",
+                                                "note": "« Uden » signifie « sans » et se prononce avec le 'd' doux danois. « Æg » se prononce presque comme 'ègue', et « og » (et) se prononce simplement « o »."
+                                    },
+                                    {
+                                                "danois": "Hvor kan jeg købe kaffebønner?",
+                                                "phonetique": "Vo kan yaï keu-be ka-fe-beu-nɐ ?",
+                                                "francais": "Où puis-je acheter des grains de café ?",
+                                                "exemple": "Hvor kan jeg købe gode kaffebønner til min espressomaskine?",
+                                                "exemple_fr": "Où puis-je acheter de bons grains de café pour ma machine à expresso ?",
+                                                "note": "La voyelle « ø » dans « købe » et « bønner » se prononce comme le « eu » français de « peu » ou « beurre ». Le 'h' de « Hvor » est muet."
+                                    },
+                                    {
+                                                "danois": "Jeg dyrker styrketræning",
+                                                "phonetique": "Yaï dur-kɐ stur-ke-trè-ning",
+                                                "francais": "Je fais de la musculation",
+                                                "exemple": "Jeg dyrker styrketræning i fitnesscenteret fire gange om ugen.",
+                                                "exemple_fr": "Je fais de la musculation à la salle de sport quatre fois par semaine.",
+                                                "note": "Pour le sport ou une activité régulière, les Danois utilisent le verbe « at dyrke ». Le 'y' danois se prononce comme le 'u' français (lèvres arrondies)."
+                                    }
+                        ]
+            },
+            {
+                        "id": "lesson-4",
+                        "title": "Les Fruits & Au Supermarché",
+                        "category": "Fruits & Courses",
+                        "level": "A1.4",
+                        "description": "Faire ses courses, reconnaître les fruits et cuisiner.",
+                        "items": [
+                                    {
+                                                "danois": "Jeg spiser et æble hver dag",
+                                                "phonetique": "Yaï spi-sɐ èt è-ble vèr dè",
+                                                "francais": "Je mange une pomme tous les jours",
+                                                "exemple": "Jeg køber frisk frugt og spiser et æble hver dag.",
+                                                "exemple_fr": "J'achète des fruits frais et je mange une pomme tous les jours.",
+                                                "note": "« Æble » est un mot neutre (« et æble »). Dans « hver » (chaque), le 'h' est muet : on entend « vèr »."
+                                    },
+                                    {
+                                                "danois": "Jeg bager med modne bananer",
+                                                "phonetique": "Yaï bè-ɐ mèð moð-ne ba-nè-nɐ",
+                                                "francais": "Je pâtisse avec des bananes mûres",
+                                                "exemple": "Jeg bager en lækker banankage uden æg med modne bananer.",
+                                                "exemple_fr": "Je prépare un délicieux gâteau à la banane sans œufs avec des bananes mûres.",
+                                                "note": "Dans « bager », le 'g' entre deux voyelles s'efface complètement à l'oral (« bè-ɐ »)."
+                                    },
+                                    {
+                                                "danois": "Danske jordbær er meget søde",
+                                                "phonetique": "Dan-ske yo-bèr èr ma-èt seu-ðe",
+                                                "francais": "Les fraises danoises sont très sucrées",
+                                                "exemple": "Om sommeren spiser vi danske jordbær og appelsiner.",
+                                                "exemple_fr": "En été, nous mangeons des fraises danoises et des oranges.",
+                                                "note": "Dans « jordbær » (fraise), le 'j' initial se prononce toujours comme le 'y' de 'yaourt', et le 'd' de 'jord' est muet (« yo-bèr ») !"
+                                    }
+                        ]
+            },
+            {
+                        "id": "lesson-5",
+                        "title": "Santé, Médecin & Pharmacie",
+                        "category": "Santé",
+                        "level": "A2.1",
+                        "description": "Prendre rendez-vous chez le médecin, expliquer ses symptômes et aller à la pharmacie.",
+                        "items": [
+                                    {
+                                                "danois": "Jeg har en aftale hos lægen",
+                                                "phonetique": "Yaï ha èn af-tè-le hos lè-yèn",
+                                                "francais": "J'ai un rendez-vous chez le médecin",
+                                                "exemple": "Jeg kan ikke arbejde i morgen, jeg har en aftale hos lægen.",
+                                                "exemple_fr": "Je ne peux pas travailler demain, j'ai un rendez-vous chez le médecin.",
+                                                "note": "La préposition « hos » correspond au français « chez ». Dans « lægen » (le médecin), le 'g' est adouci et glisse vers un son 'y'."
+                                    },
+                                    {
+                                                "danois": "Jeg er syg og har ondt i hovedet",
+                                                "phonetique": "Yaï èr su o ha ont i ho-ðèt",
+                                                "francais": "Je suis malade et j'ai mal à la tête",
+                                                "exemple": "Jeg bliver hjemme i dag, fordi jeg er syg og har ondt i hovedet.",
+                                                "exemple_fr": "Je reste à la maison aujourd'hui parce que je suis malade et j'ai mal à la tête.",
+                                                "note": "Exemple typique de réduction orale danoise : « hovedet » (la tête) s'écrit en 3 syllabes mais se prononce en 2 (« ho-ðèt ») !"
+                                    },
+                                    {
+                                                "danois": "Hvor ligger det nærmeste apotek?",
+                                                "phonetique": "Vo li-gɐ dé nèr-mè-ste a-po-ték ?",
+                                                "francais": "Où se trouve la pharmacie la plus proche ?",
+                                                "exemple": "Jeg skal hente medicin. Hvor ligger det nærmeste apotek?",
+                                                "exemple_fr": "Je dois chercher des médicaments. Où se trouve la pharmacie la plus proche ?",
+                                                "note": "Les Danois utilisent le verbe de position « at ligge » (être situé) pour indiquer l'emplacement d'un bâtiment ou d'une ville."
+                                    }
+                        ]
             }
         ];
 
@@ -229,7 +768,197 @@
         document.getElementById('streak-score').innerText = streakScore;
 
         // ========================================================
-        // 1. CHARGEMENT AUTOMATIQUE DU FICHIER JSON + FUSION LOCALE
+        // 1. SYNTHÈSE VOCALE DANOISE & GESTION DE LA VITESSE
+        // ========================================================
+        let speechRate = parseFloat(localStorage.getItem('dansk_speech_rate')) || 0.75;
+        let cachedDanishVoice = null;
+
+        function refreshDanishVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            cachedDanishVoice = voices.find(v => v.lang.toLowerCase() === 'da-dk')
+                || voices.find(v => v.lang.toLowerCase().startsWith('da'))
+                || null;
+            const badge = document.getElementById('voice-badge');
+            if (badge) {
+                if (cachedDanishVoice) {
+                    badge.innerText = `Voix : ${cachedDanishVoice.name.split(' ')[0]} (da-DK)`;
+                    badge.className = "text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md";
+                } else {
+                    badge.innerText = "Synthèse da-DK standard";
+                }
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            refreshDanishVoices();
+            window.speechSynthesis.onvoiceschanged = refreshDanishVoices;
+        }
+
+        function setSpeechRate(rateValue) {
+            const parsed = parseFloat(rateValue);
+            if (isNaN(parsed)) return;
+            speechRate = Math.min(1.3, Math.max(0.45, parsed));
+            localStorage.setItem('dansk_speech_rate', String(speechRate));
+            syncSpeedControlsUI();
+        }
+
+        function syncSpeedControlsUI() {
+            const rateStr = String(speechRate);
+            const globalSel = document.getElementById('global-speed-select');
+            const playerSel = document.getElementById('player-speed-select');
+            if (globalSel) globalSel.value = rateStr;
+            if (playerSel) playerSel.value = rateStr;
+
+            const labels = {
+                '0.55': '0.55x • Très lent 🐢',
+                '0.75': '0.75x • Débutant 🚶',
+                '0.9': '0.90x • Normal 🗣️',
+                '1.05': '1.05x • Natif ⚡'
+            };
+            const labLabel = document.getElementById('lab-speed-label');
+            if (labLabel) labLabel.innerText = labels[rateStr] || `${speechRate}x`;
+
+            document.querySelectorAll('.rate-pill').forEach(btn => {
+                const active = parseFloat(btn.getAttribute('data-rate-btn')) === speechRate;
+                btn.className = active
+                    ? "rate-pill py-1.5 px-2 rounded-lg text-xs font-extrabold border-2 border-[#FF5A00] bg-orange-50 text-[#FF5A00]"
+                    : "rate-pill py-1.5 px-2 rounded-lg text-xs font-extrabold border border-slate-200 bg-white text-slate-700 hover:border-[#FF5A00]";
+            });
+        }
+
+        function speakDanish(text, customRate = null) {
+            if (!('speechSynthesis' in window) || !text) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'da-DK';
+            utterance.rate = customRate !== null ? customRate : speechRate;
+            if (!cachedDanishVoice) refreshDanishVoices();
+            if (cachedDanishVoice) utterance.voice = cachedDanishVoice;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Génère des puces mot-à-mot cliquables pour écouter chaque mot isolément
+        function buildWordChipsHTML(sentence) {
+            const tokens = (sentence || '').split(/\s+/).filter(Boolean);
+            return tokens.map(tok => {
+                const clean = tok.replace(/[.,?!;:()]/g, '');
+                return `<button type="button" data-speak="${escapeHTML(clean)}" title="Écouter « ${escapeHTML(clean)} » seul" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-[#FF5A00] hover:text-[#FF5A00] text-xs font-extrabold text-slate-700 shadow-sm transition inline-flex items-center gap-1">
+                    <span class="text-[10px] opacity-60">🔊</span><span>${escapeHTML(tok)}</span>
+                </button>`;
+            }).join('');
+        }
+
+        // ========================================================
+        // 2. RECONNAISSANCE VOCALE (MICROPHONE DANOIS da-DK)
+        // ========================================================
+        const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let activeRecognition = null;
+
+        function stopActiveRecognition() {
+            if (activeRecognition) {
+                try { activeRecognition.stop(); } catch (e) {}
+                activeRecognition = null;
+            }
+        }
+
+        function startDanishSpeechCapture({ buttonEl, statusEl, onTranscript, onError }) {
+            if (!SpeechRecognitionAPI) {
+                if (onError) onError("Votre navigateur ne prend pas en charge la reconnaissance vocale (utilisez Chrome, Edge ou Safari récent).");
+                return;
+            }
+            stopActiveRecognition();
+
+            const rec = new SpeechRecognitionAPI();
+            activeRecognition = rec;
+            rec.lang = 'da-DK';
+            rec.interimResults = true;
+            rec.maxAlternatives = 3;
+
+            const originalHTML = buttonEl ? buttonEl.innerHTML : '';
+            if (buttonEl) {
+                buttonEl.classList.add('mic-recording');
+                buttonEl.innerHTML = "⏹️ Écoute en cours... Parlez en danois";
+            }
+            if (statusEl) {
+                statusEl.classList.remove('hidden');
+                statusEl.innerText = "🎙️ Micro actif (da-DK) — Prononcez la phrase maintenant...";
+            }
+
+            let finalTranscript = '';
+
+            rec.onresult = (event) => {
+                let interim = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const t = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) finalTranscript += t + ' ';
+                    else interim += t;
+                }
+                const currentText = (finalTranscript || interim).trim();
+                if (statusEl && currentText) {
+                    statusEl.innerText = `Entendu : « ${currentText} »`;
+                }
+                if (finalTranscript.trim() && onTranscript) {
+                    onTranscript(finalTranscript.trim());
+                }
+            };
+
+            rec.onerror = (event) => {
+                const msg = event.error === 'not-allowed'
+                    ? "Accès au microphone refusé. Autorisez le micro dans votre navigateur ou passez cet exercice."
+                    : event.error === 'no-speech'
+                    ? "Aucune voix détectée. Réessayez en parlant près du micro."
+                    : `Erreur micro (${event.error}).`;
+                if (onError) onError(msg);
+            };
+
+            rec.onend = () => {
+                if (buttonEl) {
+                    buttonEl.classList.remove('mic-recording');
+                    buttonEl.innerHTML = originalHTML;
+                }
+                activeRecognition = null;
+            };
+
+            try {
+                rec.start();
+            } catch (err) {
+                if (onError) onError("Impossible de démarrer le microphone.");
+            }
+        }
+
+        // Rendu visuel mot par mot du score de prononciation
+        function buildPronunciationFeedbackHTML(expectedSentence, spokenSentence) {
+            const score = computeSimilarity(expectedSentence, spokenSentence);
+            const spokenWords = normalizeDanish(spokenSentence).split(' ').filter(Boolean);
+            const expectedTokens = expectedSentence.split(/\s+/).filter(Boolean);
+
+            const coloredWords = expectedTokens.map(tok => {
+                const cleanTok = normalizeDanish(tok);
+                const matched = spokenWords.some(sw => sw === cleanTok || computeSimilarity(sw, cleanTok) >= 75);
+                return `<span class="px-2 py-0.5 rounded-md font-extrabold ${matched ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHTML(tok)}</span>`;
+            }).join(' ');
+
+            return {
+                score,
+                isGood: score >= 62,
+                html: `
+                    <div class="p-4 rounded-xl border ${score >= 62 ? 'bg-emerald-50/70 border-emerald-200' : 'bg-amber-50 border-amber-200'} space-y-2 text-left">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase ${score >= 62 ? 'text-emerald-700' : 'text-amber-800'}">
+                                ${score >= 80 ? '🌟 Prononciation très claire !' : score >= 62 ? '👍 Bien compris en danois !' : '🎯 Presque ! Réécoutez au ralenti 🐢 et réessayez'}
+                            </span>
+                            <span class="text-sm font-extrabold ${score >= 62 ? 'text-emerald-700' : 'text-amber-800'}">${score}%</span>
+                        </div>
+                        <p class="text-xs text-slate-600">Transcrit par l'oreille danoise : <strong>« ${escapeHTML(spokenSentence)} »</strong></p>
+                        <div class="flex flex-wrap gap-1.5 pt-1">${coloredWords}</div>
+                    </div>
+                `
+            };
+        }
+
+        // ========================================================
+        // 3. CHARGEMENT AUTOMATIQUE DU FICHIER JSON + FUSION LOCALE
         // ========================================================
         async function loadAndSyncLessons() {
             const syncBadge = document.getElementById('sync-badge');
@@ -237,11 +966,10 @@
             let localLessons = JSON.parse(localStorage.getItem('dansk_babbel_lessons')) || [];
 
             try {
-                // On ajoute un timestamp pour éviter que le téléphone ne garde une vieille version en cache
                 const response = await fetch('danois-lessons-babbel.json?t=' + Date.now());
                 if (response.ok) {
                     remoteLessons = await response.json();
-                    syncBadge.innerText = "✓ Synchronisé avec GitHub";
+                    syncBadge.innerText = "✓ Synchronisé avec JSON";
                     syncBadge.className = "text-xs font-semibold text-emerald-600";
                 } else {
                     throw new Error("Fichier non trouvé");
@@ -251,9 +979,9 @@
                 syncBadge.className = "text-xs font-semibold text-slate-400";
             }
 
-            // Fusion intelligente : on combine les leçons locales (créées par l'IA) et celles du fichier GitHub sans doublons
             const mergedMap = new Map();
-            remoteLessons.forEach(l => mergedMap.set(l.id, l));
+            const baseLessons = remoteLessons.length > 0 ? remoteLessons : fallbackLessons;
+            baseLessons.forEach(l => mergedMap.set(l.id, l));
             localLessons.forEach(l => {
                 if (!mergedMap.has(l.id)) {
                     mergedMap.set(l.id, l);
@@ -261,81 +989,103 @@
             });
 
             lessons = Array.from(mergedMap.values());
-            if (lessons.length === 0) {
-                lessons = fallbackLessons;
-            }
-
             localStorage.setItem('dansk_babbel_lessons', JSON.stringify(lessons));
             populateCategoryFilters();
             renderCoursesGrid();
+            nextStudioExercise();
         }
 
         function populateCategoryFilters() {
             const categories = [...new Set(lessons.map(l => l.category))].sort();
-            
+
             const courseSelect = document.getElementById('course-category-filter');
             const currentCourseCat = courseSelect.value;
             courseSelect.innerHTML = `<option value="ALL">Tous les thèmes (${lessons.length} leçons)</option>` +
-                categories.map(c => `<option value="${c}" ${currentCourseCat === c ? 'selected' : ''}>${c}</option>`).join('');
+                categories.map(c => `<option value="${escapeHTML(c)}" ${currentCourseCat === c ? 'selected' : ''}>${escapeHTML(c)}</option>`).join('');
 
             const vocabSelect = document.getElementById('vocab-filter');
             const currentVocabCat = vocabSelect.value;
             vocabSelect.innerHTML = `<option value="ALL">Toutes les catégories</option>` +
-                categories.map(c => `<option value="${c}" ${currentVocabCat === c ? 'selected' : ''}>${c}</option>`).join('');
+                categories.map(c => `<option value="${escapeHTML(c)}" ${currentVocabCat === c ? 'selected' : ''}>${escapeHTML(c)}</option>`).join('');
+
+            const studioSelect = document.getElementById('studio-cat-select');
+            if (studioSelect) {
+                const curStudio = studioSelect.value;
+                studioSelect.innerHTML = `<option value="ALL">Tous les thèmes</option>` +
+                    categories.map(c => `<option value="${escapeHTML(c)}" ${curStudio === c ? 'selected' : ''}>${escapeHTML(c)}</option>`).join('');
+            }
         }
 
-        // ==========================================
-        // 2. SYNTHÈSE VOCALE DANOISE
-        // ==========================================
-        function speakDanish(text) {
-            if (!('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'da-DK';
-            utterance.rate = 0.88;
-            const voices = window.speechSynthesis.getVoices();
-            const danishVoice = voices.find(v => v.lang.includes('da'));
-            if (danishVoice) utterance.voice = danishVoice;
-            window.speechSynthesis.speak(utterance);
-        }
-
-        // ==========================================
-        // 3. MOTEUR DE LEÇON INTERACTIF (BABBEL FLOW)
-        // ==========================================
+        // ========================================================
+        // 4. MOTEUR DE LEÇON INTERACTIF (PARCOURS COMPLET OU FOCUS ORAL)
+        // ========================================================
         let activeLesson = null;
         let lessonSteps = [];
         let currentStepIndex = 0;
         let stepValidated = false;
         let selectedWordsBuilder = [];
 
-        function startLesson(lessonId) {
+        function startLesson(lessonId, mode = 'full') {
             activeLesson = lessons.find(l => l.id === lessonId);
             if (!activeLesson) return;
 
             lessonSteps = [];
-            activeLesson.items.forEach(item => {
-                lessonSteps.push({ type: 'discovery', item });
-                lessonSteps.push({ type: 'qcm', item });
-            });
-            activeLesson.items.forEach(item => {
-                lessonSteps.push({ type: 'builder', item });
-            });
-            activeLesson.items.forEach(item => {
-                lessonSteps.push({ type: 'dialogue', item });
-            });
+            if (mode === 'oral') {
+                // Mode 100% Compréhension & Expression Orale
+                activeLesson.items.forEach(item => {
+                    lessonSteps.push({ type: 'discovery', item });
+                    lessonSteps.push({ type: 'listening_qcm', item });
+                });
+                activeLesson.items.forEach(item => {
+                    lessonSteps.push({ type: 'audio_builder', item });
+                });
+                activeLesson.items.forEach(item => {
+                    lessonSteps.push({ type: 'dictation', item });
+                    lessonSteps.push({ type: 'speaking', item });
+                });
+            } else {
+                // Parcours équilibré Écrit + Compréhension Orale + Prononciation
+                activeLesson.items.forEach(item => {
+                    lessonSteps.push({ type: 'discovery', item });
+                    lessonSteps.push({ type: 'listening_qcm', item });
+                    lessonSteps.push({ type: 'qcm', item });
+                });
+                activeLesson.items.forEach(item => {
+                    lessonSteps.push({ type: 'audio_builder', item });
+                });
+                activeLesson.items.forEach(item => {
+                    lessonSteps.push({ type: 'dictation', item });
+                });
+                activeLesson.items.forEach((item, idx) => {
+                    // Exercice de prononciation orale + dialogue final
+                    if (idx < 2) lessonSteps.push({ type: 'speaking', item });
+                    lessonSteps.push({ type: 'dialogue', item });
+                });
+            }
 
             currentStepIndex = 0;
+            syncSpeedControlsUI();
             document.getElementById('lesson-player').classList.remove('hidden');
             document.getElementById('lesson-player').classList.add('flex');
             renderCurrentStep();
         }
 
         function closeLesson() {
+            stopActiveRecognition();
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             document.getElementById('lesson-player').classList.add('hidden');
             document.getElementById('lesson-player').classList.remove('flex');
         }
 
+        function getDistractorItems(targetItem, count = 2) {
+            const allItems = lessons.flatMap(l => l.items);
+            const pool = allItems.filter(it => it.danois !== targetItem.danois);
+            pool.sort(() => Math.random() - 0.5);
+            return pool.slice(0, count);
+        }
+
         function renderCurrentStep() {
+            stopActiveRecognition();
             stepValidated = false;
             const container = document.getElementById('exercise-container');
             const banner = document.getElementById('feedback-banner');
@@ -348,96 +1098,189 @@
 
             const step = lessonSteps[currentStepIndex];
 
+            // ----------------------------------------------------
+            // ÉTAPE A : DÉCOUVERTE + MOT À MOT + INDICES PHONÉTIQUES
+            // ----------------------------------------------------
             if (step.type === 'discovery') {
                 stepValidated = true;
                 actionBtn.innerText = "Compris, continuer";
                 actionBtn.className = "w-full py-4 babbel-orange text-white font-extrabold rounded-xl shadow-md hover:opacity-95 transition";
-                
+
                 speakDanish(step.item.danois);
+                const badges = getPronunciationBadges(step.item.danois);
 
                 container.innerHTML = `
-                    <div class="text-center space-y-6 max-w-lg mx-auto">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-[#FF5A00] bg-orange-50 px-3 py-1 rounded-full">Nouvelle expression</span>
-                        
-                        <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200">
-                            <button onclick="speakDanish('${step.item.danois.replace(/'/g, "\\'")}')" class="w-14 h-14 rounded-full babbel-orange text-white text-2xl mx-auto flex items-center justify-center shadow-md hover:scale-105 transition mb-4">🔊</button>
-                            <h2 class="text-3xl font-extrabold text-slate-900 mb-2">${step.item.danois}</h2>
-                            <p class="text-lg font-semibold text-slate-500">${step.item.francais}</p>
+                    <div class="text-center space-y-5 max-w-lg mx-auto">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-[#FF5A00] bg-orange-50 px-3 py-1 rounded-full">Découverte & Prononciation</span>
+
+                        <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+                            <div class="flex items-center justify-center space-x-3 mb-2">
+                                <button data-speak="${escapeHTML(step.item.danois)}" class="px-5 py-3 rounded-full babbel-orange text-white font-extrabold text-sm flex items-center space-x-2 shadow-md hover:scale-105 transition">
+                                    <span>🔊</span><span>Écouter (${speechRate}x)</span>
+                                </button>
+                                <button data-speak="${escapeHTML(step.item.danois)}" data-rate="0.5" class="px-4 py-3 rounded-full bg-amber-100 text-amber-900 font-extrabold text-sm flex items-center space-x-1.5 hover:bg-amber-200 transition" title="Écouter très lentement">
+                                    <span>🐢</span><span>Lent 0.5x</span>
+                                </button>
+                            </div>
+
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${escapeHTML(step.item.danois)}</h2>
+                            ${step.item.phonetique ? `<p class="text-sm font-bold text-indigo-600 bg-indigo-50 inline-block px-3 py-1 rounded-full">🗣️ Prononciation : [ ${escapeHTML(step.item.phonetique)} ]</p>` : ''}
+                            <p class="text-lg font-semibold text-slate-600">${escapeHTML(step.item.francais)}</p>
+
+                            <!-- Mot-à-mot interactif -->
+                            <div class="pt-3 border-t border-slate-200/80">
+                                <p class="text-[11px] font-bold uppercase text-slate-400 mb-2">Décomposer mot par mot :</p>
+                                <div class="flex flex-wrap justify-center gap-1.5">
+                                    ${buildWordChipsHTML(step.item.danois)}
+                                </div>
+                            </div>
                         </div>
 
+                        ${badges.length > 0 ? `
+                        <div class="text-left p-3.5 bg-indigo-50/70 border border-indigo-100 rounded-xl space-y-1.5">
+                            <span class="text-[11px] font-extrabold uppercase text-indigo-800">👂 Repères d'écoute dans cette phrase :</span>
+                            ${badges.map(b => `<p class="text-xs text-indigo-950"><strong>${b.icon} ${escapeHTML(b.label)} :</strong> ${escapeHTML(b.tip)}</p>`).join('')}
+                        </div>` : ''}
+
                         <div class="text-left p-4 bg-white rounded-xl border border-slate-200 shadow-sm">
-                            <div class="flex justify-between items-center mb-1">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-1">
                                 <span class="text-xs font-bold text-slate-400 uppercase">En contexte</span>
-                                <button onclick="speakDanish('${step.item.exemple.replace(/'/g, "\\'")}')" class="text-sm text-[#FF5A00] font-bold">🔊 Écouter la phrase</button>
+                                <div class="flex items-center space-x-2">
+                                    <button data-speak="${escapeHTML(step.item.exemple)}" class="text-xs text-[#FF5A00] font-extrabold hover:underline">🔊 Phrase</button>
+                                    <button data-speak="${escapeHTML(step.item.exemple)}" data-rate="0.5" class="text-xs text-amber-800 bg-amber-50 px-2 py-0.5 rounded font-extrabold">🐢 0.5x</button>
+                                </div>
                             </div>
-                            <p class="font-bold text-slate-800">${step.item.exemple}</p>
-                            <p class="text-sm text-slate-500 mt-1">${step.item.exemple_fr || ''}</p>
+                            <p class="font-bold text-slate-800">${escapeHTML(step.item.exemple)}</p>
+                            <p class="text-sm text-slate-500 mt-1">${escapeHTML(step.item.exemple_fr || '')}</p>
                         </div>
 
                         ${step.item.note ? `
                         <div class="text-left p-4 bg-amber-50/90 border border-amber-200 rounded-xl flex items-start space-x-3">
                             <span class="text-xl">💡</span>
                             <div>
-                                <h4 class="text-xs font-extrabold uppercase text-amber-900 mb-0.5">Astuce Babbel</h4>
-                                <p class="text-sm text-amber-900/90 leading-relaxed">${step.item.note}</p>
+                                <h4 class="text-xs font-extrabold uppercase text-amber-900 mb-0.5">Astuce Danoise</h4>
+                                <p class="text-sm text-amber-900/90 leading-relaxed">${escapeHTML(step.item.note)}</p>
                             </div>
                         </div>` : ''}
                     </div>
                 `;
             }
 
+            // ----------------------------------------------------
+            // ÉTAPE B : COMPRÉHENSION ORALE PURE (SANS TEXTE DANOIS)
+            // ----------------------------------------------------
+            else if (step.type === 'listening_qcm') {
+                actionBtn.innerText = "Écoutez et choisissez le sens";
+                actionBtn.className = "w-full py-4 bg-slate-200 text-slate-500 font-extrabold rounded-xl cursor-not-allowed";
+
+                speakDanish(step.item.danois);
+                const options = [step.item, ...getDistractorItems(step.item, 2)].sort(() => Math.random() - 0.5);
+
+                container.innerHTML = `
+                    <div class="max-w-lg mx-auto space-y-6">
+                        <div class="text-center">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">🎧 Compréhension Orale Pure</span>
+                            <p class="text-sm font-bold text-slate-500 mt-2">Écoutez l'enregistrement sans lire et trouvez sa signification</p>
+                        </div>
+
+                        <div class="p-7 bg-slate-900 text-white rounded-2xl text-center space-y-4 shadow-md">
+                            <div class="flex items-center justify-center space-x-3">
+                                <button data-speak="${escapeHTML(step.item.danois)}" class="px-6 py-4 rounded-2xl babbel-orange text-white font-extrabold text-base shadow-lg hover:scale-105 transition flex items-center space-x-2">
+                                    <span class="text-2xl">🔊</span><span>Écouter</span>
+                                </button>
+                                <button data-speak="${escapeHTML(step.item.danois)}" data-rate="0.5" class="px-4 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-extrabold text-sm transition flex items-center space-x-1.5">
+                                    <span>🐢</span><span>Ralenti 0.5x</span>
+                                </button>
+                            </div>
+                            <p id="listening-reveal-text" class="text-xs text-slate-400 font-semibold">Le texte danois s'affichera après votre réponse</p>
+                        </div>
+
+                        <div class="space-y-3">
+                            ${options.map((opt, idx) => `
+                                <button onclick="validateListeningQCM(${idx})" data-is-correct="${opt.danois === step.item.danois ? '1' : '0'}" class="listening-opt-btn w-full p-4 rounded-xl border-2 border-slate-200 text-left font-bold text-slate-800 hover:border-[#FF5A00] hover:bg-orange-50/30 transition">
+                                    ${escapeHTML(opt.francais)}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // ----------------------------------------------------
+            // ÉTAPE C : QCM TRADUCTION (AVEC BOUTON AUDIO SUR CHAQUE CHOIX)
+            // ----------------------------------------------------
             else if (step.type === 'qcm') {
                 actionBtn.innerText = "Sélectionnez une réponse";
                 actionBtn.className = "w-full py-4 bg-slate-200 text-slate-500 font-extrabold rounded-xl cursor-not-allowed";
 
-                let allItems = lessons.flatMap(l => l.items);
-                let options = [step.item];
-                while (options.length < Math.min(3, allItems.length)) {
-                    let rnd = allItems[Math.floor(Math.random() * allItems.length)];
-                    if (!options.some(o => o.danois === rnd.danois)) options.push(rnd);
-                }
-                options.sort(() => Math.random() - 0.5);
+                const options = [step.item, ...getDistractorItems(step.item, 2)].sort(() => Math.random() - 0.5);
 
                 container.innerHTML = `
                     <div class="max-w-lg mx-auto space-y-6">
-                        <p class="text-sm font-bold text-slate-400 uppercase text-center">Choisissez la bonne traduction</p>
+                        <p class="text-sm font-bold text-slate-400 uppercase text-center">Choisissez la bonne expression en danois</p>
                         <div class="text-center p-6 bg-slate-50 rounded-2xl border border-slate-200">
-                            <h3 class="text-2xl font-extrabold text-slate-900">${step.item.francais}</h3>
+                            <h3 class="text-2xl font-extrabold text-slate-900">${escapeHTML(step.item.francais)}</h3>
                         </div>
                         <div class="space-y-3" id="qcm-list">
-                            ${options.map(opt => `
-                                <button onclick="validateQCM('${opt.danois.replace(/'/g, "\\'")}', this)" class="w-full p-4 rounded-xl border-2 border-slate-200 text-left font-bold text-slate-800 hover:border-[#FF5A00] hover:bg-orange-50/30 transition flex justify-between items-center">
-                                    <span>${opt.danois}</span>
-                                </button>
+                            ${options.map((opt, idx) => `
+                                <div class="flex items-center gap-2">
+                                    <button onclick="validateQCM(${idx})" data-is-correct="${opt.danois === step.item.danois ? '1' : '0'}" class="qcm-opt-btn flex-grow p-4 rounded-xl border-2 border-slate-200 text-left font-bold text-slate-800 hover:border-[#FF5A00] hover:bg-orange-50/30 transition">
+                                        ${escapeHTML(opt.danois)}
+                                    </button>
+                                    <button data-speak="${escapeHTML(opt.danois)}" title="Écouter cette proposition" class="p-4 rounded-xl bg-slate-100 hover:bg-orange-50 text-slate-700 shrink-0">🔊</button>
+                                </div>
                             `).join('')}
                         </div>
                     </div>
                 `;
             }
 
-            else if (step.type === 'builder') {
+            // ----------------------------------------------------
+            // ÉTAPE D : RECONSTRUCTION À L'OREILLE (AUDIO BUILDER)
+            // ----------------------------------------------------
+            else if (step.type === 'audio_builder') {
                 selectedWordsBuilder = [];
-                actionBtn.innerText = "Vérifier";
+                actionBtn.innerText = "Vérifier ce que j'ai entendu";
                 actionBtn.className = "w-full py-4 babbel-orange text-white font-extrabold rounded-xl shadow-md";
 
-                const cleanSentence = step.item.danois.replace(/[.,?!]/g, '');
-                const wordsArray = cleanSentence.split(' ').sort(() => Math.random() - 0.5);
+                speakDanish(step.item.danois);
+
+                const cleanSentence = step.item.danois.replace(/[.,?!]/g, '').trim();
+                const targetWords = cleanSentence.split(/\s+/);
+
+                // Ajout de 1 ou 2 mots distracteurs pour stimuler l'écoute attentive
+                const distractorPool = getDistractorItems(step.item, 2)
+                    .flatMap(it => it.danois.replace(/[.,?!]/g, '').split(/\s+/))
+                    .filter(w => w.length > 2 && !targetWords.map(t => t.toLowerCase()).includes(w.toLowerCase()));
+                const extraWords = distractorPool.slice(0, 2);
+                const bankWords = [...targetWords, ...extraWords].sort(() => Math.random() - 0.5);
 
                 container.innerHTML = `
-                    <div class="max-w-lg mx-auto space-y-6">
-                        <p class="text-sm font-bold text-slate-400 uppercase text-center">Traduisez cette phrase en assemblant les mots</p>
-                        <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200 text-center">
-                            <p class="text-xl font-extrabold text-slate-900">${step.item.francais}</p>
+                    <div class="max-w-lg mx-auto space-y-5">
+                        <div class="text-center">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-[#FF5A00] bg-orange-50 px-3 py-1 rounded-full">👂 Puzzle Auditif</span>
+                            <p class="text-sm font-bold text-slate-500 mt-2">Écoutez la phrase et remettez uniquement les mots entendus dans l'ordre</p>
+                        </div>
+
+                        <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200 text-center space-y-3">
+                            <div class="flex justify-center gap-3">
+                                <button data-speak="${escapeHTML(step.item.danois)}" class="px-5 py-2.5 babbel-orange text-white font-extrabold rounded-xl text-sm shadow">🔊 Réécouter</button>
+                                <button data-speak="${escapeHTML(step.item.danois)}" data-rate="0.5" class="px-4 py-2.5 bg-amber-100 text-amber-900 font-extrabold rounded-xl text-sm">🐢 Lent 0.5x</button>
+                            </div>
+                            <button type="button" onclick="this.nextElementSibling.classList.remove('hidden'); this.remove();" class="text-xs font-bold text-slate-400 underline hover:text-slate-600">
+                                💡 Besoin d'aide ? Afficher le sens en français
+                            </button>
+                            <p class="hidden text-sm font-bold text-slate-600">Sens : « ${escapeHTML(step.item.francais)} »</p>
                         </div>
 
                         <div id="builder-dropzone" class="min-h-[68px] p-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/50 flex flex-wrap gap-2 items-center">
-                            <span id="builder-placeholder" class="text-sm text-slate-400 mx-auto">Cliquez sur les mots ci-dessous pour former la phrase...</span>
+                            <span id="builder-placeholder" class="text-sm text-slate-400 mx-auto">Cliquez sur les mots entendus dans l'ordre...</span>
                         </div>
 
                         <div id="builder-bank" class="flex flex-wrap gap-2 justify-center pt-2">
-                            ${wordsArray.map(w => `
-                                <button onclick="toggleBuilderWord(this, '${w.replace(/'/g, "\\'")}')" data-word="${w}" class="word-chip px-4 py-2.5 bg-white border-2 border-slate-200 rounded-xl font-bold text-slate-800 shadow-sm hover:border-slate-400">
-                                    ${w}
+                            ${bankWords.map(w => `
+                                <button type="button" onclick="toggleBuilderWord(this)" data-word="${escapeHTML(w)}" class="word-chip px-4 py-2.5 bg-white border-2 border-slate-200 rounded-xl font-bold text-slate-800 shadow-sm hover:border-slate-400">
+                                    ${escapeHTML(w)}
                                 </button>
                             `).join('')}
                         </div>
@@ -445,6 +1288,94 @@
                 `;
             }
 
+            // ----------------------------------------------------
+            // ÉTAPE E : DICTÉE AUDITIVE AVEC CLAVIER æ ø å
+            // ----------------------------------------------------
+            else if (step.type === 'dictation') {
+                actionBtn.innerText = "Vérifier ma dictée";
+                actionBtn.className = "w-full py-4 babbel-orange text-white font-extrabold rounded-xl shadow-md";
+
+                speakDanish(step.item.danois);
+
+                const words = step.item.danois.split(' ');
+                // Choisir un mot intéressant (le plus long ou le dernier)
+                let targetIdx = words.length - 1;
+                words.forEach((w, idx) => {
+                    if (w.replace(/[.,?!]/g, '').length > words[targetIdx].replace(/[.,?!]/g, '').length) targetIdx = idx;
+                });
+                const missingWord = words[targetIdx].replace(/[.,?!]/g, '');
+                const maskedWords = words.map((w, idx) => idx === targetIdx ? w.replace(missingWord, '_______') : w);
+
+                container.innerHTML = `
+                    <div class="max-w-lg mx-auto space-y-5">
+                        <div class="text-center">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">✍️ Dictée Ciblée</span>
+                            <p class="text-sm font-bold text-slate-500 mt-2">Écoutez la phrase et écrivez le mot manquant</p>
+                        </div>
+
+                        <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 text-center space-y-3">
+                            <div class="flex justify-center gap-2.5">
+                                <button data-speak="${escapeHTML(step.item.danois)}" class="px-5 py-2.5 babbel-orange text-white font-extrabold rounded-xl text-sm shadow">🔊 Écouter la phrase</button>
+                                <button data-speak="${escapeHTML(step.item.danois)}" data-rate="0.5" class="px-3.5 py-2.5 bg-amber-100 text-amber-900 font-extrabold rounded-xl text-sm">🐢 0.5x</button>
+                                <button data-speak="${escapeHTML(missingWord)}" data-rate="0.6" class="px-3.5 py-2.5 bg-indigo-50 text-indigo-700 font-extrabold rounded-xl text-xs" title="Écouter uniquement le mot manquant">🔎 Mot seul</button>
+                            </div>
+                            <p class="text-xl font-extrabold text-slate-900 pt-2">${escapeHTML(maskedWords.join(' '))}</p>
+                            <p class="text-sm text-slate-500">${escapeHTML(step.item.francais)}</p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <input id="dictation-input" type="text" data-answer="${escapeHTML(missingWord)}" onkeydown="if(event.key==='Enter') handleStepAction()" autocomplete="off" placeholder="Tapez le mot entendu..." class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-300 font-bold text-lg focus:outline-none focus:border-[#FF5A00]">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs font-bold text-slate-400 mr-1">Touches danoises :</span>
+                                ${['æ', 'ø', 'å', 'Æ', 'Ø', 'Å'].map(ch => `
+                                    <button type="button" onclick="insertCharInInput('dictation-input', '${ch}')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-extrabold text-sm text-slate-800">${ch}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                setTimeout(() => document.getElementById('dictation-input')?.focus(), 100);
+            }
+
+            // ----------------------------------------------------
+            // ÉTAPE F : EXPRESSION ORALE AU MICRO (SHADOWING)
+            // ----------------------------------------------------
+            else if (step.type === 'speaking') {
+                actionBtn.innerText = "Passer l'exercice vocal (mode silencieux)";
+                actionBtn.className = "w-full py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold rounded-xl transition text-sm";
+
+                speakDanish(step.item.danois);
+
+                container.innerHTML = `
+                    <div class="max-w-lg mx-auto space-y-5 text-center">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-[#FF5A00] bg-orange-50 px-3 py-1 rounded-full">🎙️ Prononciation & Shadowing</span>
+                            <p class="text-sm font-bold text-slate-500 mt-2">Écoutez le modèle puis répétez la phrase à voix haute</p>
+                        </div>
+
+                        <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+                            <div class="flex justify-center gap-2.5">
+                                <button data-speak="${escapeHTML(step.item.danois)}" class="px-4 py-2 rounded-xl bg-white border border-slate-200 font-extrabold text-xs text-slate-700 hover:border-[#FF5A00]">🔊 Modèle (${speechRate}x)</button>
+                                <button data-speak="${escapeHTML(step.item.danois)}" data-rate="0.5" class="px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 font-extrabold text-xs text-amber-900">🐢 Ralenti 0.5x</button>
+                            </div>
+                            <h3 class="text-2xl font-extrabold text-slate-900">${escapeHTML(step.item.danois)}</h3>
+                            ${step.item.phonetique ? `<p class="text-xs font-bold text-indigo-600">[ ${escapeHTML(step.item.phonetique)} ]</p>` : ''}
+                            <p class="text-sm text-slate-500">${escapeHTML(step.item.francais)}</p>
+                        </div>
+
+                        <button id="btn-lesson-speak" type="button" onclick="triggerLessonSpeechTest()" class="w-full py-4 babbel-orange text-white font-extrabold rounded-2xl shadow-md hover:opacity-95 transition text-base flex items-center justify-center gap-2">
+                            <span>🎙️</span><span>Parler en danois au micro</span>
+                        </button>
+
+                        <p id="lesson-mic-status" class="hidden text-xs font-bold text-slate-500"></p>
+                        <div id="lesson-speech-result"></div>
+                    </div>
+                `;
+            }
+
+            // ----------------------------------------------------
+            // ÉTAPE G : DIALOGUE EN CONTEXTE
+            // ----------------------------------------------------
             else if (step.type === 'dialogue') {
                 actionBtn.innerText = "Vérifier";
                 actionBtn.className = "w-full py-4 babbel-orange text-white font-extrabold rounded-xl shadow-md";
@@ -454,29 +1385,37 @@
                 const sentenceWithBlank = step.item.danois.replace(missingWord, '_______');
 
                 container.innerHTML = `
-                    <div class="max-w-lg mx-auto space-y-6">
-                        <p class="text-sm font-bold text-slate-400 uppercase text-center">Complétez le dialogue en danois</p>
-                        
+                    <div class="max-w-lg mx-auto space-y-5">
+                        <p class="text-sm font-bold text-slate-400 uppercase text-center">Complétez la réplique du dialogue</p>
+
                         <div class="space-y-3 bg-slate-50 p-5 rounded-2xl border border-slate-200">
                             <div class="flex items-start space-x-3">
                                 <div class="w-8 h-8 rounded-full bg-slate-300 flex items-center justify-center text-sm">🇩🇰</div>
                                 <div class="bg-white p-3.5 rounded-2xl rounded-tl-none border border-slate-200 text-sm">
-                                    <p class="font-bold text-slate-700">${step.item.francais}</p>
+                                    <p class="font-bold text-slate-700">${escapeHTML(step.item.francais)}</p>
                                 </div>
                             </div>
 
                             <div class="flex items-start justify-end space-x-3 pt-2">
                                 <div class="bg-orange-50 border border-orange-200 p-4 rounded-2xl rounded-tr-none text-right">
-                                    <p class="font-extrabold text-lg text-slate-900">${sentenceWithBlank}</p>
-                                    <p class="text-xs text-slate-500 mt-1">${step.item.exemple}</p>
+                                    <p class="font-extrabold text-lg text-slate-900">${escapeHTML(sentenceWithBlank)}</p>
+                                    <div class="mt-2 flex justify-end gap-2">
+                                        <button type="button" data-speak="${escapeHTML(step.item.danois)}" class="text-xs font-extrabold text-[#FF5A00]">🔊 Écouter l'indice audio</button>
+                                        <button type="button" data-speak="${escapeHTML(step.item.danois)}" data-rate="0.5" class="text-xs font-extrabold text-amber-800">🐢 0.5x</button>
+                                    </div>
                                 </div>
-                                <div class="w-8 h-8 rounded-full babbel-orange text-white flex items-center justify-center text-xs font-bold">Vous</div>
+                                <div class="w-8 h-8 rounded-full babbel-orange text-white flex items-center justify-center text-xs font-bold shrink-0">Vous</div>
                             </div>
                         </div>
 
-                        <div>
-                            <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Tapez le mot manquant :</label>
-                            <input id="dialogue-input" type="text" data-answer="${missingWord}" autocomplete="off" placeholder="Écrivez ici..." class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-300 font-bold text-lg focus:outline-none focus:border-[#FF5A00]">
+                        <div class="space-y-2">
+                            <label class="block text-xs font-bold uppercase text-slate-500">Tapez le mot manquant :</label>
+                            <input id="dialogue-input" type="text" data-answer="${escapeHTML(missingWord)}" onkeydown="if(event.key==='Enter') handleStepAction()" autocomplete="off" placeholder="Écrivez ici..." class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-300 font-bold text-lg focus:outline-none focus:border-[#FF5A00]">
+                            <div class="flex items-center gap-1.5">
+                                ${['æ', 'ø', 'å'].map(ch => `
+                                    <button type="button" onclick="insertCharInInput('dialogue-input', '${ch}')" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-extrabold text-sm">${ch}</button>
+                                `).join('')}
+                            </div>
                         </div>
                     </div>
                 `;
@@ -484,26 +1423,61 @@
             }
         }
 
-        function validateQCM(chosenDanish, btnElement) {
+        function validateListeningQCM(index) {
             if (stepValidated) return;
             stepValidated = true;
             const step = lessonSteps[currentStepIndex];
-            const isCorrect = chosenDanish === step.item.danois;
+            const btns = document.querySelectorAll('.listening-opt-btn');
+            const clicked = btns[index];
+            const isCorrect = clicked.getAttribute('data-is-correct') === '1';
+
+            const reveal = document.getElementById('listening-reveal-text');
+            if (reveal) {
+                reveal.className = "text-base font-extrabold text-amber-300 pt-1";
+                reveal.innerText = `🇩🇰 « ${step.item.danois} »${step.item.phonetique ? `  [${step.item.phonetique}]` : ''}`;
+            }
+
+            btns.forEach(b => {
+                if (b.getAttribute('data-is-correct') === '1') {
+                    b.classList.replace('border-slate-200', 'border-emerald-500');
+                    b.classList.add('bg-emerald-50', 'text-emerald-800');
+                }
+            });
+            if (!isCorrect) {
+                clicked.classList.replace('border-slate-200', 'border-rose-500');
+                clicked.classList.add('bg-rose-50', 'text-rose-800');
+            }
+
+            speakDanish(step.item.danois);
+            showFeedback(isCorrect, step.item.danois);
+        }
+
+        function validateQCM(index) {
+            if (stepValidated) return;
+            stepValidated = true;
+            const step = lessonSteps[currentStepIndex];
+            const btns = document.querySelectorAll('.qcm-opt-btn');
+            const btnElement = btns[index];
+            const isCorrect = btnElement.getAttribute('data-is-correct') === '1';
 
             speakDanish(step.item.danois);
             showFeedback(isCorrect, step.item.danois);
 
-            if (isCorrect) {
-                btnElement.classList.replace('border-slate-200', 'border-emerald-500');
-                btnElement.classList.add('bg-emerald-50', 'text-emerald-800');
-            } else {
+            btns.forEach(b => {
+                if (b.getAttribute('data-is-correct') === '1') {
+                    b.classList.replace('border-slate-200', 'border-emerald-500');
+                    b.classList.add('bg-emerald-50', 'text-emerald-800');
+                }
+            });
+            if (!isCorrect) {
                 btnElement.classList.replace('border-slate-200', 'border-rose-500');
                 btnElement.classList.add('bg-rose-50', 'text-rose-800');
             }
         }
 
-        function toggleBuilderWord(btn, word) {
+        function toggleBuilderWord(btn) {
             if (stepValidated) return;
+            const word = btn.getAttribute('data-word');
             const dropzone = document.getElementById('builder-dropzone');
             const bank = document.getElementById('builder-bank');
             const placeholder = document.getElementById('builder-placeholder');
@@ -520,20 +1494,50 @@
             }
         }
 
+        function triggerLessonSpeechTest() {
+            const step = lessonSteps[currentStepIndex];
+            const btn = document.getElementById('btn-lesson-speak');
+            const statusEl = document.getElementById('lesson-mic-status');
+            const resBox = document.getElementById('lesson-speech-result');
+
+            startDanishSpeechCapture({
+                buttonEl: btn,
+                statusEl,
+                onTranscript: (spokenText) => {
+                    const result = buildPronunciationFeedbackHTML(step.item.danois, spokenText);
+                    resBox.innerHTML = result.html;
+                    if (result.isGood && !stepValidated) {
+                        stepValidated = true;
+                        showFeedback(true, step.item.danois);
+                    }
+                },
+                onError: (errMsg) => {
+                    resBox.innerHTML = `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-800">${escapeHTML(errMsg)}</div>`;
+                }
+            });
+        }
+
         function showFeedback(isCorrect, correctAnswerText) {
             const banner = document.getElementById('feedback-banner');
             const actionBtn = document.getElementById('btn-action-step');
             banner.classList.remove('hidden');
 
+            const audioControls = `
+                <div class="flex items-center space-x-2">
+                    <button type="button" data-speak="${escapeHTML(correctAnswerText)}" class="underline font-extrabold">🔊 Normal</button>
+                    <button type="button" data-speak="${escapeHTML(correctAnswerText)}" data-rate="0.5" class="px-2 py-0.5 rounded bg-white/80 text-xs font-extrabold">🐢 0.5x</button>
+                </div>
+            `;
+
             if (isCorrect) {
                 streakScore++;
                 localStorage.setItem('danishMastered', streakScore);
                 document.getElementById('streak-score').innerText = streakScore;
-                banner.className = "mb-4 p-4 rounded-xl font-bold text-sm bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between";
-                banner.innerHTML = `<span>✅ Rigtigt ! Excellente réponse.</span> <button onclick="speakDanish('${correctAnswerText.replace(/'/g, "\\'")}')" class="underline">🔊 Réécouter</button>`;
+                banner.className = "mb-4 p-4 rounded-xl font-bold text-sm bg-emerald-50 border border-emerald-200 text-emerald-800 flex flex-wrap items-center justify-between gap-2";
+                banner.innerHTML = `<span>✅ Rigtigt ! (${escapeHTML(correctAnswerText)})</span> ${audioControls}`;
             } else {
-                banner.className = "mb-4 p-4 rounded-xl font-bold text-sm bg-rose-50 border border-rose-200 text-rose-800 flex items-center justify-between";
-                banner.innerHTML = `<span>❌ Réponse attendue : <u>${correctAnswerText}</u></span> <button onclick="speakDanish('${correctAnswerText.replace(/'/g, "\\'")}')" class="underline">🔊 Écouter</button>`;
+                banner.className = "mb-4 p-4 rounded-xl font-bold text-sm bg-rose-50 border border-rose-200 text-rose-800 flex flex-wrap items-center justify-between gap-2";
+                banner.innerHTML = `<span>❌ Attendu : <u>${escapeHTML(correctAnswerText)}</u></span> ${audioControls}`;
             }
 
             actionBtn.innerText = currentStepIndex + 1 < lessonSteps.length ? "Continuer" : "Terminer la leçon 🎉";
@@ -544,25 +1548,38 @@
             const step = lessonSteps[currentStepIndex];
 
             if (!stepValidated) {
-                if (step.type === 'builder') {
+                if (step.type === 'audio_builder' || step.type === 'builder') {
                     stepValidated = true;
-                    const userAttempt = selectedWordsBuilder.join(' ').toLowerCase().trim();
-                    const expected = step.item.danois.replace(/[.,?!]/g, '').toLowerCase().trim();
+                    const userAttempt = normalizeDanish(selectedWordsBuilder.join(' '));
+                    const expected = normalizeDanish(step.item.danois);
                     speakDanish(step.item.danois);
                     showFeedback(userAttempt === expected, step.item.danois);
+                    return;
+                }
+                if (step.type === 'dictation') {
+                    const input = document.getElementById('dictation-input');
+                    if (!input) return;
+                    stepValidated = true;
+                    const ok = normalizeDanish(input.value) === normalizeDanish(input.dataset.answer);
+                    speakDanish(step.item.danois);
+                    showFeedback(ok, step.item.danois);
                     return;
                 }
                 if (step.type === 'dialogue') {
                     const input = document.getElementById('dialogue-input');
                     if (!input) return;
                     stepValidated = true;
-                    const userWord = input.value.trim().toLowerCase();
-                    const expectedWord = input.dataset.answer.trim().toLowerCase();
+                    const ok = normalizeDanish(input.value) === normalizeDanish(input.dataset.answer);
                     speakDanish(step.item.danois);
-                    showFeedback(userWord === expectedWord, step.item.danois);
+                    showFeedback(ok, step.item.danois);
                     return;
                 }
-                return;
+                if (step.type === 'speaking') {
+                    // Permet de passer l'exercice micro si l'utilisateur est en mode silencieux
+                    stepValidated = true;
+                } else {
+                    return;
+                }
             }
 
             if (currentStepIndex + 1 < lessonSteps.length) {
@@ -578,9 +1595,519 @@
             }
         }
 
-        // ==========================================
-        // 4. CONNEXION IA LOCALE (OLLAMA)
-        // ==========================================
+        // ========================================================
+        // 5. LABO ORAL & PHONÉTIQUE DANOISE (POUR BIEN DÉBUTER)
+        // ========================================================
+        const phoneticsData = [
+            {
+                badge: "Voyelles Nordiques",
+                title: "Æ, Ø, Å et le piège du Y",
+                desc: "Le danois possède 3 lettres supplémentaires à la fin de l'alphabet, et son 'Y' se prononce comme le 'U' français :",
+                examples: [
+                    { dk: "Et æble", ph: "èt è-ble", fr: "Une pomme (Æ = è ouvert)" },
+                    { dk: "Brød og øl", ph: "breuð o eul", fr: "Pain et bière (Ø = eu)" },
+                    { dk: "At forstå", ph: "a fo-sto", fr: "Comprendre (Å = o ouvert)" },
+                    { dk: "Jeg er syg i byen", ph: "yaï èr su i bu-èn", fr: "Malade en ville (Y = u français)" }
+                ]
+            },
+            {
+                badge: "Son signature n°1",
+                title: "Le « d doux » (Blødt d)",
+                desc: "Après une voyelle, le 'd' ne claque jamais contre les dents du haut ! Placez le bout de la langue derrière les dents du bas (proche d'un 'l' très mou ou du 'th' de 'the').",
+                examples: [
+                    { dk: "Mad", ph: "mað", fr: "Nourriture" },
+                    { dk: "Jeg hedder", ph: "yaï hé-ðɐ", fr: "Je m'appelle" },
+                    { dk: "Rødgrød med fløde", ph: "reuð-greuð mèð fleu-ðe", fr: "Dessert rouge à la crème (le test ultime !)" },
+                    { dk: "Uden gluten", ph: "ou-ðèn glou-tèn", fr: "Sans gluten" }
+                ]
+            },
+            {
+                badge: "Lettres Muettes",
+                title: "H muet (hv/hj) & D/G silencieux",
+                desc: "Beaucoup de consonnes écrites servent uniquement à l'étymologie et ne s'entendent pas du tout à l'oral :",
+                examples: [
+                    { dk: "Hvad, hvor, hvem", ph: "va, vo, vèm", fr: "Quoi, où, qui (h muet)" },
+                    { dk: "Hjem og hjælp", ph: "yèm o yèlp", fr: "Maison et aide (hj = y)" },
+                    { dk: "En rolig hund", ph: "èn ro-li houn", fr: "Un chien calme (g et d muets)" },
+                    { dk: "Undskyld, lidt dansk", ph: "on-skul, lit dansk", fr: "Pardon, un peu de danois (d muet)" }
+                ]
+            },
+            {
+                badge: "Mélodie & Coup de glotte",
+                title: "Le « Stød » et le R final vocalisé",
+                desc: "Le « stød » est un petit arrêt sec dans la gorge (comme un mini-hoquet). Et la finale '-er' se prononce comme un 'a' bref [ɐ], sans rouler le r !",
+                examples: [
+                    { dk: "Hun / Hund", ph: "houn / hounˀ (stød)", fr: "Elle / Chien (distingués par le stød)" },
+                    { dk: "Jeg arbejder", ph: "yaï ar-baï-dɐ", fr: "Je travaille (-er ➔ -ɐ)" },
+                    { dk: "Kaffebønner", ph: "ka-fe-beu-nɐ", fr: "Grains de café (-er ➔ -ɐ)" },
+                    { dk: "Tak for i går", ph: "tak fo i goˀ", fr: "Merci pour hier" }
+                ]
+            }
+        ];
+
+        const spokenReductions = [
+            { written: "Hvad hedder du?", literal: "Hvad hed-der du", real: "Va hé-ðɐ dou ?", fr: "Comment t'appelles-tu ?" },
+            { written: "Det er meget godt", literal: "Det er me-get godt", real: "Dé ma-èt gât", fr: "C'est très bon ('det er' fusionne en 'dé')" },
+            { written: "Tak skal du have", literal: "Tak skal du ha-ve", real: "Task-dou-ha", fr: "Merci beaucoup ('have' devient toujours 'ha')" },
+            { written: "Hvad sagde du?", literal: "Hvad sag-de du", real: "Va sè dou ?", fr: "Qu'as-tu dit ? ('gd' totalement muet)" },
+            { written: "Jeg ved det ikke", literal: "Jeg ved det ik-ke", real: "Ya vé dé ik", fr: "Je ne sais pas ('ikke' perd son 'e' final)" }
+        ];
+
+        function switchOralTab(tabId) {
+            document.querySelectorAll('.oral-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`oral-panel-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.oral-subtab').forEach(b => {
+                b.className = "oral-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200";
+            });
+            const active = document.getElementById(`oral-tab-${tabId}`);
+            if (active) active.className = "oral-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-orange-50 text-[#FF5A00] border border-orange-200";
+
+            if (tabId === 'minimal-pairs' && !currentMinimalPair) nextMinimalPair();
+            if (tabId === 'numbers' && !currentNumberChallenge) nextNumberChallenge();
+            if (tabId === 'free-practice') nextStudioExercise();
+        }
+
+        function renderPhoneticsGuide() {
+            renderCustomWordBreakdown();
+
+            const grid = document.getElementById('phonetics-cards-grid');
+            grid.innerHTML = phoneticsData.map(card => `
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase text-[#FF5A00] bg-orange-50 px-2.5 py-0.5 rounded-md">${escapeHTML(card.badge)}</span>
+                        <h3 class="text-lg font-extrabold text-slate-900 mt-2">${escapeHTML(card.title)}</h3>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHTML(card.desc)}</p>
+                    </div>
+                    <div class="space-y-2 pt-2 border-t border-slate-100">
+                        ${card.examples.map(ex => `
+                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+                                <div>
+                                    <span class="font-extrabold text-sm text-slate-900">${escapeHTML(ex.dk)}</span>
+                                    <span class="text-xs font-bold text-indigo-600 ml-1.5">[${escapeHTML(ex.ph)}]</span>
+                                    <p class="text-[11px] text-slate-500">${escapeHTML(ex.fr)}</p>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button data-speak="${escapeHTML(ex.dk)}" class="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-extrabold hover:border-[#FF5A00]">🔊</button>
+                                    <button data-speak="${escapeHTML(ex.dk)}" data-rate="0.5" class="px-2 py-1.5 bg-amber-50 border border-amber-200 rounded-lg text-xs font-extrabold text-amber-900" title="Très lent 0.5x">🐢</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            const redList = document.getElementById('spoken-reductions-list');
+            redList.innerHTML = spokenReductions.map(r => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-0.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-extrabold text-slate-900">${escapeHTML(r.written)}</span>
+                            <span class="text-xs text-slate-400">➔</span>
+                            <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">Oreille : « ${escapeHTML(r.real)} »</span>
+                        </div>
+                        <p class="text-xs text-slate-500">${escapeHTML(r.fr)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button data-speak="${escapeHTML(r.written)}" data-rate="0.5" class="px-3 py-1.5 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg text-xs font-extrabold">🐢 0.5x Décomposé</button>
+                        <button data-speak="${escapeHTML(r.written)}" data-rate="1.05" class="px-3 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-extrabold">⚡ 1.05x Rue</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCustomWordBreakdown() {
+            const input = document.getElementById('custom-tts-input');
+            const box = document.getElementById('custom-word-chips');
+            if (!input || !box) return;
+            box.innerHTML = buildWordChipsHTML(input.value);
+        }
+
+        function speakCustomInput(customRate = null) {
+            const val = document.getElementById('custom-tts-input')?.value.trim();
+            if (val) speakDanish(val, customRate);
+        }
+
+        // ========================================================
+        // 5B. ATELIER PAIRES MINIMALES (OREILLE DANOISE)
+        // ========================================================
+        const minimalPairsList = [
+            { a: { dk: "Hund", fr: "Chien", ph: "hounˀ" }, b: { dk: "Hånd", fr: "Main", ph: "hånˀ" }, tip: "« u » se prononce 'ou', tandis que « å » est un 'o' ouvert !" },
+            { a: { dk: "Tak", fr: "Merci", ph: "tak" }, b: { dk: "Tag", fr: "Toit / Prends", ph: "tè" }, tip: "Dans « tag », le 'g' final est muet et adoucit le 'a' vers 'è'." },
+            { a: { dk: "Mor", fr: "Mère", ph: "moɐ" }, b: { dk: "Mør", fr: "Tendre", ph: "meuɐ" }, tip: "Distinguez bien le 'o' de « mor » et le 'ø' ('eu') de « mør »." },
+            { a: { dk: "Bær", fr: "Baie / Fruit", ph: "bèr" }, b: { dk: "Bor", fr: "Habite", ph: "boɐ" }, tip: "« æ » est très ouvert ('è'), alors que « o » est arrondi." },
+            { a: { dk: "Lys", fr: "Lumière / Clair", ph: "lus" }, b: { dk: "Lås", fr: "Serrure", ph: "los" }, tip: "Le « y » danois se prononce comme le 'u' français de 'lune' !" },
+            { a: { dk: "Ven", fr: "Ami", ph: "vèn" }, b: { dk: "Vind", fr: "Vent", ph: "vinˀ" }, tip: "Dans « vind », le 'd' est muet et la voyelle est plus fermée avec le stød." },
+            { a: { dk: "Vi", fr: "Nous", ph: "vi" }, b: { dk: "Hvid", fr: "Blanc", ph: "við" }, tip: "Dans « hvid », le 'h' est muet, mais le 'd' doux final allonge la syllabe !" },
+            { a: { dk: "Købe", fr: "Acheter", ph: "keu-be" }, b: { dk: "Koge", fr: "Bouillir / Cuire", ph: "ko-we" }, tip: "« ø » sonne 'eu', tandis que 'og' dans « koge » glisse vers 'o-w'." }
+        ];
+
+        let currentMinimalPair = null;
+        let mpCorrectTotal = 0;
+        let mpPlayedTotal = 0;
+        let mpAnswered = false;
+
+        function nextMinimalPair() {
+            mpAnswered = false;
+            const pair = minimalPairsList[Math.floor(Math.random() * minimalPairsList.length)];
+            const targetIsA = Math.random() < 0.5;
+            currentMinimalPair = { pair, target: targetIsA ? pair.a : pair.b };
+
+            const arena = document.getElementById('mp-Arena');
+            arena.innerHTML = `
+                <div class="p-6 bg-slate-900 rounded-2xl text-center text-white space-y-3">
+                    <p class="text-xs uppercase font-bold text-slate-400">Écoutez le mot mystère</p>
+                    <div class="flex justify-center gap-3">
+                        <button data-speak="${escapeHTML(currentMinimalPair.target.dk)}" class="px-6 py-3.5 babbel-orange rounded-xl font-extrabold text-base shadow hover:scale-105 transition">🔊 Écouter (${speechRate}x)</button>
+                        <button data-speak="${escapeHTML(currentMinimalPair.target.dk)}" data-rate="0.5" class="px-4 py-3.5 bg-slate-800 border border-slate-700 text-amber-300 rounded-xl font-extrabold text-sm">🐢 0.5x</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    ${[pair.a, pair.b].map(item => `
+                        <button onclick="answerMinimalPair('${escapeHTML(item.dk)}', this)" class="mp-choice-btn p-5 rounded-2xl border-2 border-slate-200 hover:border-[#FF5A00] bg-white text-center space-y-1 transition">
+                            <span class="block text-2xl font-extrabold text-slate-900">${escapeHTML(item.dk)}</span>
+                            <span class="block text-xs font-bold text-indigo-600">[${escapeHTML(item.ph)}]</span>
+                            <span class="block text-sm text-slate-500">${escapeHTML(item.fr)}</span>
+                        </button>
+                    `).join('')}
+                </div>
+
+                <div id="mp-feedback" class="hidden"></div>
+            `;
+            speakDanish(currentMinimalPair.target.dk);
+        }
+
+        function answerMinimalPair(chosenDk, btnEl) {
+            if (mpAnswered) return;
+            mpAnswered = true;
+            mpPlayedTotal++;
+            const isOk = chosenDk === currentMinimalPair.target.dk;
+            if (isOk) mpCorrectTotal++;
+
+            document.getElementById('mp-score').innerText = `${mpCorrectTotal} / ${mpPlayedTotal}`;
+
+            if (isOk) {
+                btnEl.classList.replace('border-slate-200', 'border-emerald-500');
+                btnEl.classList.add('bg-emerald-50');
+            } else {
+                btnEl.classList.replace('border-slate-200', 'border-rose-500');
+                btnEl.classList.add('bg-rose-50');
+            }
+
+            const fb = document.getElementById('mp-feedback');
+            fb.classList.remove('hidden');
+            fb.innerHTML = `
+                <div class="p-4 rounded-xl ${isOk ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'} space-y-3">
+                    <p class="font-extrabold text-sm">${isOk ? '✅ Bravo, bonne oreille !' : `❌ Le mot prononcé était « ${escapeHTML(currentMinimalPair.target.dk)} » (${escapeHTML(currentMinimalPair.target.fr)})`}</p>
+                    <p class="text-xs leading-relaxed">💡 ${escapeHTML(currentMinimalPair.pair.tip)}</p>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div class="flex gap-2">
+                            <button data-speak="${escapeHTML(currentMinimalPair.pair.a.dk)}" class="px-3 py-1.5 bg-white rounded-lg border text-xs font-extrabold">🔊 ${escapeHTML(currentMinimalPair.pair.a.dk)}</button>
+                            <button data-speak="${escapeHTML(currentMinimalPair.pair.b.dk)}" class="px-3 py-1.5 bg-white rounded-lg border text-xs font-extrabold">🔊 ${escapeHTML(currentMinimalPair.pair.b.dk)}</button>
+                        </div>
+                        <button onclick="nextMinimalPair()" class="px-4 py-2 babbel-orange text-white rounded-xl text-xs font-extrabold">Paire suivante ➔</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ========================================================
+        // 5C. NOMBRES, PRIX & HEURES DANOISES À L'OREILLE
+        // ========================================================
+        const danishUnits = ["nul", "en", "to", "tre", "fire", "fem", "seks", "syv", "otte", "ni", "ti", "elleve", "tolv", "tretten", "fjorten", "femten", "seksten", "sytten", "atten", "nitten", "tyve"];
+        const danishTens = {
+            20: { word: "tyve", tip: "20" },
+            30: { word: "tredive", tip: "30" },
+            40: { word: "fyrre", tip: "40" },
+            50: { word: "halvtreds", tip: "2,5 × 20 (demi-troisième vingt)" },
+            60: { word: "tres", tip: "3 × 20 (trois vingts)" },
+            70: { word: "halvfjerds", tip: "3,5 × 20 (demi-quatrième vingt)" },
+            80: { word: "firs", tip: "4 × 20 (quatre-vingts !)" },
+            90: { word: "halvfems", tip: "4,5 × 20 (demi-cinquième vingt)" },
+            100: { word: "hundrede", tip: "100" }
+        };
+
+        function numberToDanishWords(n) {
+            if (n <= 20) return danishUnits[n];
+            if (n === 100) return "hundrede";
+            const ten = Math.floor(n / 10) * 10;
+            const unit = n % 10;
+            if (unit === 0) return danishTens[ten].word;
+            return `${danishUnits[unit]}og${danishTens[ten].word}`;
+        }
+
+        const timeChallenges = [
+            { dk: "Klokken er otte", display: "08:00", tip: "Heure pile : klokken er + chiffre." },
+            { dk: "Klokken er kvart over ni", display: "09:15", tip: "« kvart over » = et quart (15 min après 9h)." },
+            { dk: "Klokken er halv otte", display: "07:30", tip: "Piège danois ! « halv otte » = la moitié vers 8h, donc 07h30 !" },
+            { dk: "Klokken er halv ti", display: "09:30", tip: "« halv ti » = la moitié vers 10h, donc 09h30 !" },
+            { dk: "Klokken er kvart i ti", display: "09:45", tip: "« kvart i » = moins le quart (15 min avant 10h)." },
+            { dk: "Klokken er halv tolv", display: "11:30", tip: "« halv tolv » = la moitié vers midi (11h30)." },
+            { dk: "Klokken er tyve minutter i fem", display: "16:40", tip: "« tyve minutter i fem » = 20 minutes avant 5h (16h40)." }
+        ];
+
+        let currentNumberChallenge = null;
+        let numChallengeAnswered = false;
+
+        function renderNumbersCheatSheet() {
+            const cheat = document.getElementById('numbers-cheat-grid');
+            if (!cheat) return;
+            const memoItems = [
+                { num: "7", dk: "syv", sub: "prononcé 'suw'" },
+                { num: "16", dk: "seksten", sub: "prononcé 'saï-sten'" },
+                { num: "25", dk: "femogtyve", sub: "5 et 20" },
+                { num: "30", dk: "tredive", sub: "prononcé 'trèl-ve'" },
+                { num: "40", dk: "fyrre", sub: "prononcé 'feu-re'" },
+                { num: "50", dk: "halvtreds", sub: "2,5 × 20" },
+                { num: "60", dk: "tres", sub: "3 × 20" },
+                { num: "70", dk: "halvfjerds", sub: "3,5 × 20" },
+                { num: "80", dk: "firs", sub: "4 × 20" },
+                { num: "90", dk: "halvfems", sub: "4,5 × 20" }
+            ];
+            cheat.innerHTML = memoItems.map(m => `
+                <button data-speak="${escapeHTML(m.dk)}" class="p-3 rounded-xl bg-slate-50 hover:bg-orange-50 border border-slate-200 hover:border-[#FF5A00] text-left transition">
+                    <div class="flex justify-between items-center">
+                        <span class="text-lg font-extrabold text-[#FF5A00]">${m.num}</span>
+                        <span class="text-xs">🔊</span>
+                    </div>
+                    <p class="font-extrabold text-sm text-slate-900">${escapeHTML(m.dk)}</p>
+                    <p class="text-[11px] text-slate-500">${escapeHTML(m.sub)}</p>
+                </button>
+            `).join('');
+        }
+
+        function nextNumberChallenge() {
+            numChallengeAnswered = false;
+            const mode = document.getElementById('number-quiz-mode')?.value || 'all';
+            const pickPool = mode === 'all' ? ['0-20', '21-99', 'prices', 'time'][Math.floor(Math.random() * 4)] : mode;
+
+            let challenge;
+            if (pickPool === 'time') {
+                const t = timeChallenges[Math.floor(Math.random() * timeChallenges.length)];
+                const wrongTimes = timeChallenges.filter(x => x.display !== t.display).sort(() => Math.random() - 0.5).slice(0, 3).map(x => x.display);
+                // Ajouter le piège classique +1h si c'est une demi-heure
+                const options = [...new Set([t.display, ...wrongTimes])].slice(0, 4).sort(() => Math.random() - 0.5);
+                challenge = { audio: t.dk, answer: t.display, options, tip: t.tip, label: "Quelle heure est-il annoncé ?" };
+            } else {
+                const n = pickPool === '0-20'
+                    ? Math.floor(Math.random() * 21)
+                    : Math.floor(Math.random() * 79) + 21;
+                const dkNum = numberToDanishWords(n);
+                const isPrice = pickPool === 'prices';
+                const audio = isPrice ? `Det bliver ${dkNum} kroner` : dkNum;
+                const answer = isPrice ? `${n} kr.` : String(n);
+
+                // Créer des distracteurs réalistes (notamment l'inversion dizaine/unité ex: 25 vs 52 !)
+                const distractors = new Set();
+                const reversed = (n % 10) * 10 + Math.floor(n / 10);
+                if (n > 20 && reversed !== n && reversed <= 99 && reversed >= 12) {
+                    distractors.add(isPrice ? `${reversed} kr.` : String(reversed));
+                }
+                while (distractors.size < 3) {
+                    const delta = [10, -10, 1, -1, 20, -20][Math.floor(Math.random() * 6)];
+                    const cand = Math.max(0, Math.min(99, n + delta));
+                    if (cand !== n) distractors.add(isPrice ? `${cand} kr.` : String(cand));
+                }
+                const options = [answer, ...Array.from(distractors)].sort(() => Math.random() - 0.5);
+                const unit = n % 10, ten = Math.floor(n / 10) * 10;
+                const tip = n > 20 && unit > 0
+                    ? `« ${dkNum} » = ${danishUnits[unit]} (${unit}) + og + ${danishTens[ten].word} (${ten} : ${danishTens[ten].tip}).`
+                    : n >= 20
+                    ? `« ${dkNum} » = ${ten} (${danishTens[ten].tip}).`
+                    : `« ${dkNum} » correspond au nombre ${n}.`;
+                challenge = { audio, answer, options, tip, label: isPrice ? "Quel est le prix annoncé en caisse ?" : "Quel nombre entendez-vous ?" };
+            }
+
+            currentNumberChallenge = challenge;
+            const arena = document.getElementById('number-quiz-arena');
+            arena.innerHTML = `
+                <div class="p-6 bg-slate-900 rounded-2xl text-center text-white space-y-3">
+                    <p class="text-xs font-bold uppercase text-orange-400">${escapeHTML(challenge.label)}</p>
+                    <div class="flex justify-center gap-3">
+                        <button data-speak="${escapeHTML(challenge.audio)}" class="px-6 py-3.5 babbel-orange rounded-xl font-extrabold text-base shadow hover:scale-105 transition">🔊 Écouter (${speechRate}x)</button>
+                        <button data-speak="${escapeHTML(challenge.audio)}" data-rate="0.5" class="px-4 py-3.5 bg-slate-800 border border-slate-700 text-amber-300 rounded-xl font-extrabold text-sm">🐢 0.5x</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    ${challenge.options.map(opt => `
+                        <button onclick="answerNumberChallenge('${escapeHTML(opt)}', this)" class="p-4 rounded-xl border-2 border-slate-200 hover:border-[#FF5A00] bg-white font-extrabold text-xl text-slate-900 transition">
+                            ${escapeHTML(opt)}
+                        </button>
+                    `).join('')}
+                </div>
+
+                <div id="num-quiz-feedback" class="hidden"></div>
+            `;
+            speakDanish(challenge.audio);
+        }
+
+        function answerNumberChallenge(chosen, btnEl) {
+            if (numChallengeAnswered) return;
+            numChallengeAnswered = true;
+            const ok = chosen === currentNumberChallenge.answer;
+
+            if (ok) {
+                btnEl.classList.replace('border-slate-200', 'border-emerald-500');
+                btnEl.classList.add('bg-emerald-50', 'text-emerald-800');
+            } else {
+                btnEl.classList.replace('border-slate-200', 'border-rose-500');
+                btnEl.classList.add('bg-rose-50', 'text-rose-800');
+            }
+
+            const fb = document.getElementById('num-quiz-feedback');
+            fb.classList.remove('hidden');
+            fb.innerHTML = `
+                <div class="p-4 rounded-xl ${ok ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'} space-y-2">
+                    <p class="font-extrabold text-sm">${ok ? '✅ Exact !' : `❌ Réponse : ${escapeHTML(currentNumberChallenge.answer)}`} — 🇩🇰 « ${escapeHTML(currentNumberChallenge.audio)} »</p>
+                    <p class="text-xs">${escapeHTML(currentNumberChallenge.tip)}</p>
+                    <div class="pt-1 flex justify-end">
+                        <button onclick="nextNumberChallenge()" class="px-4 py-2 babbel-orange text-white rounded-xl text-xs font-extrabold">Suivant ➔</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ========================================================
+        // 5D. STUDIO ORAL LIBRE SUR LES LEÇONS (ÉCOUTE / DICTÉE / MICRO)
+        // ========================================================
+        let currentStudioItem = null;
+
+        function nextStudioExercise() {
+            stopActiveRecognition();
+            const arena = document.getElementById('studio-exercise-arena');
+            if (!arena || lessons.length === 0) return;
+
+            const mode = document.getElementById('studio-mode-select')?.value || 'listening';
+            const cat = document.getElementById('studio-cat-select')?.value || 'ALL';
+            const poolLessons = cat === 'ALL' ? lessons : lessons.filter(l => l.category === cat);
+            const items = (poolLessons.length ? poolLessons : lessons).flatMap(l => l.items);
+            if (items.length === 0) return;
+
+            currentStudioItem = items[Math.floor(Math.random() * items.length)];
+
+            if (mode === 'listening') {
+                const opts = [currentStudioItem, ...getDistractorItems(currentStudioItem, 3)].sort(() => Math.random() - 0.5);
+                arena.innerHTML = `
+                    <div class="p-6 bg-slate-900 rounded-2xl text-center text-white space-y-3">
+                        <p class="text-xs font-bold uppercase text-slate-400">Écoutez sans lire et identifiez le sens</p>
+                        <div class="flex justify-center gap-3">
+                            <button data-speak="${escapeHTML(currentStudioItem.danois)}" class="px-6 py-3 babbel-orange rounded-xl font-extrabold text-sm shadow">🔊 Écouter (${speechRate}x)</button>
+                            <button data-speak="${escapeHTML(currentStudioItem.danois)}" data-rate="0.5" class="px-4 py-3 bg-slate-800 border border-slate-700 text-amber-300 rounded-xl font-extrabold text-sm">🐢 0.5x</button>
+                        </div>
+                    </div>
+                    <div class="space-y-2.5">
+                        ${opts.map((o, i) => `
+                            <button onclick="checkStudioListening(${i})" data-ok="${o.danois === currentStudioItem.danois ? '1' : '0'}" class="studio-opt w-full p-3.5 rounded-xl border-2 border-slate-200 hover:border-[#FF5A00] text-left font-bold text-sm text-slate-800 transition">
+                                ${escapeHTML(o.francais)}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="studio-feedback"></div>
+                `;
+                speakDanish(currentStudioItem.danois);
+            }
+            else if (mode === 'dictation') {
+                arena.innerHTML = `
+                    <div class="p-6 bg-slate-900 rounded-2xl text-center text-white space-y-3">
+                        <p class="text-xs font-bold uppercase text-slate-400">Écoutez et écrivez toute l'expression en danois</p>
+                        <div class="flex justify-center gap-3">
+                            <button data-speak="${escapeHTML(currentStudioItem.danois)}" class="px-6 py-3 babbel-orange rounded-xl font-extrabold text-sm shadow">🔊 Écouter (${speechRate}x)</button>
+                            <button data-speak="${escapeHTML(currentStudioItem.danois)}" data-rate="0.5" class="px-4 py-3 bg-slate-800 border border-slate-700 text-amber-300 rounded-xl font-extrabold text-sm">🐢 0.5x</button>
+                        </div>
+                        <p class="text-xs text-slate-400">Indice sens : « ${escapeHTML(currentStudioItem.francais)} »</p>
+                    </div>
+                    <div class="space-y-2">
+                        <input id="studio-dictation-input" type="text" onkeydown="if(event.key==='Enter') checkStudioDictation()" placeholder="Écrivez en danois ce que vous entendez..." class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 font-bold text-base focus:outline-none focus:border-[#FF5A00]">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex gap-1.5">
+                                ${['æ', 'ø', 'å', 'Æ', 'Ø', 'Å'].map(ch => `
+                                    <button type="button" onclick="insertCharInInput('studio-dictation-input', '${ch}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-extrabold text-sm">${ch}</button>
+                                `).join('')}
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="checkStudioDictation()" class="px-5 py-2 babbel-orange text-white font-extrabold rounded-xl text-xs">Vérifier</button>
+                                <button onclick="nextStudioExercise()" class="px-3 py-2 bg-slate-100 text-slate-600 font-bold rounded-xl text-xs">Suivant ➔</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="studio-feedback"></div>
+                `;
+                speakDanish(currentStudioItem.danois);
+            }
+            else if (mode === 'speaking') {
+                arena.innerHTML = `
+                    <div class="p-6 bg-slate-50 border border-slate-200 rounded-2xl text-center space-y-3">
+                        <div class="flex justify-center gap-2">
+                            <button data-speak="${escapeHTML(currentStudioItem.danois)}" class="px-4 py-2 bg-white border border-slate-200 rounded-xl font-extrabold text-xs">🔊 Modèle (${speechRate}x)</button>
+                            <button data-speak="${escapeHTML(currentStudioItem.danois)}" data-rate="0.5" class="px-4 py-2 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl font-extrabold text-xs">🐢 0.5x</button>
+                        </div>
+                        <h4 class="text-2xl font-extrabold text-slate-900">${escapeHTML(currentStudioItem.danois)}</h4>
+                        ${currentStudioItem.phonetique ? `<p class="text-xs font-bold text-indigo-600">[ ${escapeHTML(currentStudioItem.phonetique)} ]</p>` : ''}
+                        <p class="text-sm text-slate-500">${escapeHTML(currentStudioItem.francais)}</p>
+                        <div class="pt-2 flex flex-wrap justify-center gap-1.5">${buildWordChipsHTML(currentStudioItem.danois)}</div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="btn-studio-mic" onclick="runStudioMic()" class="flex-grow py-3.5 babbel-orange text-white font-extrabold rounded-xl text-sm shadow">🎙️ Tester ma prononciation</button>
+                        <button onclick="nextStudioExercise()" class="px-4 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold rounded-xl text-sm">Phrase suivante ➔</button>
+                    </div>
+                    <p id="studio-mic-status" class="hidden text-xs font-bold text-slate-500 text-center"></p>
+                    <div id="studio-feedback"></div>
+                `;
+                speakDanish(currentStudioItem.danois);
+            }
+        }
+
+        function checkStudioListening(idx) {
+            const btns = document.querySelectorAll('.studio-opt');
+            const clicked = btns[idx];
+            const ok = clicked.getAttribute('data-ok') === '1';
+            btns.forEach(b => {
+                if (b.getAttribute('data-ok') === '1') b.classList.add('border-emerald-500', 'bg-emerald-50');
+            });
+            if (!ok) clicked.classList.add('border-rose-500', 'bg-rose-50');
+
+            document.getElementById('studio-feedback').innerHTML = `
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <p class="font-extrabold text-sm text-slate-900">${ok ? '✅ Rigtigt !' : '❌ Pas tout à fait :'} « ${escapeHTML(currentStudioItem.danois)} »</p>
+                        ${currentStudioItem.phonetique ? `<p class="text-xs text-indigo-600 font-bold">[${escapeHTML(currentStudioItem.phonetique)}]</p>` : ''}
+                    </div>
+                    <button onclick="nextStudioExercise()" class="px-4 py-2 babbel-orange text-white rounded-xl text-xs font-extrabold">Suivant ➔</button>
+                </div>
+            `;
+        }
+
+        function checkStudioDictation() {
+            const val = document.getElementById('studio-dictation-input')?.value || '';
+            const sim = computeSimilarity(currentStudioItem.danois, val);
+            const exact = normalizeDanish(val) === normalizeDanish(currentStudioItem.danois);
+            document.getElementById('studio-feedback').innerHTML = `
+                <div class="p-4 rounded-xl ${exact ? 'bg-emerald-50 border-emerald-200' : sim >= 75 ? 'bg-amber-50 border-amber-200' : 'bg-rose-50 border-rose-200'} border space-y-2">
+                    <p class="font-extrabold text-sm">${exact ? '✅ Orthographe parfaite !' : `Précision : ${sim}% — Attendu : « ${escapeHTML(currentStudioItem.danois)} »`}</p>
+                    <div class="flex flex-wrap gap-1.5">${buildWordChipsHTML(currentStudioItem.danois)}</div>
+                </div>
+            `;
+        }
+
+        function runStudioMic() {
+            startDanishSpeechCapture({
+                buttonEl: document.getElementById('btn-studio-mic'),
+                statusEl: document.getElementById('studio-mic-status'),
+                onTranscript: (spoken) => {
+                    const res = buildPronunciationFeedbackHTML(currentStudioItem.danois, spoken);
+                    document.getElementById('studio-feedback').innerHTML = res.html;
+                },
+                onError: (msg) => {
+                    document.getElementById('studio-feedback').innerHTML = `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-800">${escapeHTML(msg)}</div>`;
+                }
+            });
+        }
+
+        // ========================================================
+        // 6. CONNEXION IA LOCALE (OLLAMA)
+        // ========================================================
         function getOllamaConfig() {
             return {
                 url: localStorage.getItem('ollama_url') || 'http://localhost:11434',
@@ -607,10 +2134,10 @@
                 const data = await res.json();
 
                 dot.className = "w-2 h-2 rounded-full bg-emerald-500";
-                txt.innerText = "IA Locale Connectée";
+                txt.innerText = "IA Connectée";
 
                 if (data.models && data.models.length > 0) {
-                    select.innerHTML = data.models.map(m => `<option value="${m.name}" ${m.name === cfg.model ? 'selected' : ''}>${m.name}</option>`).join('');
+                    select.innerHTML = data.models.map(m => `<option value="${escapeHTML(m.name)}" ${m.name === cfg.model ? 'selected' : ''}>${escapeHTML(m.name)}</option>`).join('');
                     localStorage.setItem('ollama_model', select.value);
                 }
             } catch (e) {
@@ -637,7 +2164,7 @@
             btn.classList.add('opacity-50');
             status.classList.remove('hidden');
 
-            const prompt = `Tu es un professeur de danois expert pour francophones (méthode Babbel).
+            const prompt = `Tu es un professeur de danois expert en phonétique et compréhension orale pour francophones (méthode Babbel).
 Crée une leçon de danois pratique sur le sujet : "${topic}" dans la catégorie "${cat}".
 Réponds UNIQUEMENT avec un objet JSON valide suivant strictement cette structure, sans texte autour :
 {
@@ -648,10 +2175,11 @@ Réponds UNIQUEMENT avec un objet JSON valide suivant strictement cette structur
   "items": [
     {
       "danois": "Expression ou courte phrase en danois (3 à 6 mots)",
+      "phonetique": "Prononciation figurée simple pour un francophone (ex: Yaï fo-sto lit dansk)",
       "francais": "Traduction en français",
       "exemple": "Phrase complète d'exemple en danois",
       "exemple_fr": "Traduction de l'exemple en français",
-      "note": "Explication grammaticale, prononciation ou astuce culturelle danoise en français"
+      "note": "Explication grammaticale et astuce de prononciation danoise (lettres muettes, d doux, voyelles)"
     }
   ]
 }
@@ -691,9 +2219,9 @@ Génère exactement 4 éléments dans "items". Assure-toi que le danois est natu
             }
         }
 
-        // ==========================================
-        // 5. TUTEUR CONVERSATIONNEL IA (ROLEPLAY)
-        // ==========================================
+        // ========================================================
+        // 7. TUTEUR CONVERSATIONNEL IA (AVEC ENTRÉE MICRO & VOIX)
+        // ========================================================
         let chatHistory = [];
 
         function resetChat() {
@@ -707,24 +2235,42 @@ Génère exactement 4 éléments dans "items". Assure-toi que le danois est natu
             const box = document.getElementById('chat-messages');
             box.innerHTML = chatHistory.map(m => {
                 if (m.role === 'assistant') {
+                    const danishPart = m.content.split('(')[0].trim();
                     return `
                         <div class="flex items-start space-x-3">
                             <div class="w-8 h-8 rounded-full babbel-orange text-white flex items-center justify-center font-bold text-xs shrink-0">DK</div>
                             <div class="bg-white p-3.5 rounded-2xl rounded-tl-none border border-slate-200 text-sm max-w-md shadow-sm">
-                                <p class="text-slate-800 whitespace-pre-line">${m.content}</p>
-                                <button onclick="speakDanish('${m.content.split('(')[0].replace(/'/g, "\\'")}')" class="text-xs text-[#FF5A00] font-bold mt-2">🔊 Écouter</button>
+                                <p class="text-slate-800 whitespace-pre-line">${escapeHTML(m.content)}</p>
+                                <div class="flex items-center space-x-3 mt-2">
+                                    <button data-speak="${escapeHTML(danishPart)}" class="text-xs text-[#FF5A00] font-extrabold hover:underline">🔊 Écouter</button>
+                                    <button data-speak="${escapeHTML(danishPart)}" data-rate="0.5" class="text-xs text-amber-800 bg-amber-50 px-2 py-0.5 rounded font-bold">🐢 0.5x</button>
+                                </div>
                             </div>
                         </div>`;
                 } else {
                     return `
                         <div class="flex items-start justify-end space-x-3">
                             <div class="bg-slate-900 text-white p-3.5 rounded-2xl rounded-tr-none text-sm max-w-md">
-                                <p>${m.content}</p>
+                                <p>${escapeHTML(m.content)}</p>
                             </div>
                         </div>`;
                 }
             }).join('');
             box.scrollTop = box.scrollHeight;
+        }
+
+        function dictateToChat() {
+            const btn = document.getElementById('btn-chat-mic');
+            const input = document.getElementById('chat-input');
+            startDanishSpeechCapture({
+                buttonEl: btn,
+                statusEl: null,
+                onTranscript: (spoken) => {
+                    input.value = spoken;
+                    input.focus();
+                },
+                onError: (msg) => alert(msg)
+            });
         }
 
         async function sendChatMessage() {
@@ -754,28 +2300,41 @@ Génère exactement 4 éléments dans "items". Assure-toi que le danois est natu
                     })
                 });
                 const data = await res.json();
-                chatHistory.push({ role: 'assistant', content: data.message.content });
+                const reply = data.message.content;
+                chatHistory.push({ role: 'assistant', content: reply });
                 renderChat();
+
+                if (document.getElementById('chat-autoplay')?.checked) {
+                    speakDanish(reply.split('(')[0].trim());
+                }
             } catch (e) {
                 chatHistory.push({ role: 'assistant', content: "⚠️ Erreur de connexion à votre IA locale (Ollama)." });
                 renderChat();
             }
         }
 
-        // ==========================================
-        // 6. RENDU INTERFACE & EXPORT JSON
-        // ==========================================
+        // ========================================================
+        // 8. RENDU INTERFACE & EXPORT JSON
+        // ========================================================
         function switchMainView(viewName) {
+            stopActiveRecognition();
             document.querySelectorAll('.main-view').forEach(v => v.classList.add('hidden'));
             document.getElementById(`view-${viewName}`).classList.remove('hidden');
 
             document.querySelectorAll('.nav-btn').forEach(b => {
-                b.className = "nav-btn px-4 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100";
+                b.className = "nav-btn px-3.5 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100";
             });
             const activeNav = document.getElementById(`nav-${viewName}`);
-            if (activeNav) activeNav.className = "nav-btn px-4 py-2 rounded-lg font-bold text-sm bg-orange-50 text-[#FF5A00]";
+            if (activeNav) activeNav.className = "nav-btn px-3.5 py-2 rounded-lg font-bold text-sm bg-orange-50 text-[#FF5A00]";
+
+            document.querySelectorAll('.mnav-btn').forEach(b => {
+                b.className = "mnav-btn flex flex-col items-center p-1 text-[11px] font-bold text-slate-500";
+            });
+            const activeMobile = document.getElementById(`mnav-${viewName}`);
+            if (activeMobile) activeMobile.className = "mnav-btn flex flex-col items-center p-1 text-[11px] font-bold text-[#FF5A00]";
 
             if (viewName === 'vocab') renderVocabList();
+            if (viewName === 'oral-lab') syncSpeedControlsUI();
         }
 
         function renderCoursesGrid() {
@@ -792,17 +2351,23 @@ Génère exactement 4 éléments dans "items". Assure-toi que le danois est natu
                                 ${isDone ? '✓' : index + 1}
                             </div>
                             <div>
-                                <div class="flex items-center space-x-2">
-                                    <span class="text-xs font-extrabold uppercase text-[#FF5A00]">${lesson.category}</span>
-                                    <span class="text-xs text-slate-400">• Niveau ${lesson.level || 'A1'}</span>
+                                <div class="flex items-center flex-wrap gap-2">
+                                    <span class="text-xs font-extrabold uppercase text-[#FF5A00]">${escapeHTML(lesson.category)}</span>
+                                    <span class="text-xs text-slate-400">• Niveau ${escapeHTML(lesson.level || 'A1')}</span>
+                                    <span class="text-[11px] font-bold text-slate-400">• ${lesson.items.length} expressions</span>
                                 </div>
-                                <h3 class="text-lg font-extrabold text-slate-900 mt-0.5">${lesson.title}</h3>
-                                <p class="text-sm text-slate-500 mt-0.5">${lesson.description}</p>
+                                <h3 class="text-lg font-extrabold text-slate-900 mt-0.5">${escapeHTML(lesson.title)}</h3>
+                                <p class="text-sm text-slate-500 mt-0.5">${escapeHTML(lesson.description)}</p>
                             </div>
                         </div>
-                        <button onclick="startLesson('${lesson.id}')" class="w-full sm:w-auto px-6 py-3 ${isDone ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'babbel-orange text-white'} font-extrabold text-sm rounded-xl transition shrink-0">
-                            ${isDone ? 'Réviser la leçon' : 'Commencer ➔'}
-                        </button>
+                        <div class="flex flex-wrap sm:flex-nowrap gap-2 w-full sm:w-auto shrink-0">
+                            <button onclick="startLesson('${escapeHTML(lesson.id)}', 'oral')" title="S'entraîner uniquement à l'écoute, dictée et prononciation" class="flex-1 sm:flex-none px-4 py-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs rounded-xl transition">
+                                🎧 Focus Oral
+                            </button>
+                            <button onclick="startLesson('${escapeHTML(lesson.id)}', 'full')" class="flex-1 sm:flex-none px-5 py-3 ${isDone ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'babbel-orange text-white'} font-extrabold text-sm rounded-xl transition">
+                                ${isDone ? 'Réviser' : 'Commencer ➔'}
+                            </button>
+                        </div>
                     </div>
                 `;
             }).join('');
@@ -814,14 +2379,18 @@ Génère exactement 4 éléments dans "items". Assure-toi que le danois est natu
             const items = filteredLessons.flatMap(l => l.items.map(it => ({ ...it, cat: l.category })));
 
             document.getElementById('vocab-grid').innerHTML = items.map(item => `
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex justify-between items-start">
-                    <div>
-                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 bg-orange-50 text-[#FF5A00] rounded-md">${item.cat}</span>
-                        <h4 class="font-extrabold text-slate-900 text-lg mt-1">${item.danois}</h4>
-                        <p class="text-sm font-semibold text-slate-600 mb-2">${item.francais}</p>
-                        <p class="text-xs text-slate-500 italic">${item.exemple}</p>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex justify-between items-start gap-3">
+                    <div class="space-y-1">
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 bg-orange-50 text-[#FF5A00] rounded-md">${escapeHTML(item.cat)}</span>
+                        <h4 class="font-extrabold text-slate-900 text-lg">${escapeHTML(item.danois)}</h4>
+                        ${item.phonetique ? `<p class="text-xs font-bold text-indigo-600">[ ${escapeHTML(item.phonetique)} ]</p>` : ''}
+                        <p class="text-sm font-semibold text-slate-600">${escapeHTML(item.francais)}</p>
+                        <p class="text-xs text-slate-500 italic pt-1">${escapeHTML(item.exemple)}</p>
                     </div>
-                    <button onclick="speakDanish('${item.danois.replace(/'/g, "\\'")}')" class="p-2 bg-slate-100 rounded-full hover:bg-orange-50 shrink-0">🔊</button>
+                    <div class="flex flex-col gap-1.5 shrink-0">
+                        <button data-speak="${escapeHTML(item.danois)}" title="Écouter à la vitesse choisie" class="p-2.5 bg-slate-100 rounded-xl hover:bg-orange-50 text-sm">🔊</button>
+                        <button data-speak="${escapeHTML(item.danois)}" data-rate="0.5" title="Écouter très lentement (0.5x)" class="p-2 bg-amber-50 border border-amber-200 rounded-xl hover:bg-amber-100 text-xs font-extrabold text-amber-900">🐢</button>
+                    </div>
                 </div>
             `).join('');
         }
@@ -837,6 +2406,9 @@ Génère exactement 4 éléments dans "items". Assure-toi que le danois est natu
         }
 
         // Initialisation au chargement
+        syncSpeedControlsUI();
+        renderPhoneticsGuide();
+        renderNumbersCheatSheet();
         loadAndSyncLessons();
         resetChat();
         checkOllamaConnection();

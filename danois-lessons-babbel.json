@@ -8,24 +8,109 @@
     "items": [
       {
         "danois": "Hej, jeg hedder Matvei",
+        "phonetique": "Haï, ya hé-ðɐ Matvei",
         "francais": "Bonjour, je m'appelle Matvei",
         "exemple": "Hej, jeg hedder Matvei, og jeg kommer fra Frankrig.",
         "exemple_fr": "Bonjour, je m'appelle Matvei et je viens de France.",
-        "note": "En danois, le verbe « hedde » signifie littéralement « s'appeler ». Le 'd' de 'hedder' est doux (comme le 'th' anglais dans 'the')."
+        "note": "En danois, « jeg » se prononce « yaï » (ou « ya » à vitesse rapide) et le double 'dd' de « hedder » est un 'd' doux (langue derrière les dents du bas, proche du 'th' anglais de 'the')."
       },
       {
         "danois": "Jeg arbejder som webudvikler",
+        "phonetique": "Yaï ar-baï-dɐ som vèb-ouð-vik-lɐ",
         "francais": "Je travaille comme développeur web",
         "exemple": "Hvad laver du? Jeg arbejder som webudvikler.",
         "exemple_fr": "Que fais-tu dans la vie ? Je travaille comme développeur web.",
-        "note": "Pas d'article devant les professions en danois ! On dit « som webudvikler » et non « som en webudvikler »."
+        "note": "Pas d'article devant les professions en danois ! Dans « Hvad » (quoi), le 'h' est totalement muet et le 'd' final ne se prononce presque pas (« va »)."
       },
       {
         "danois": "Tak for i dag",
+        "phonetique": "Tak fo i dè",
         "francais": "Merci pour aujourd'hui",
         "exemple": "Det var hyggeligt! Tak for i dag.",
         "exemple_fr": "C'était très sympa ! Merci pour aujourd'hui.",
-        "note": "Expression culturelle incontournable au Danemark : on la dit en quittant le travail, des amis ou après un rendez-vous."
+        "note": "Expression culturelle incontournable au Danemark en se quittant. Attention : le 'g' de « dag » est muet, on entend presque « dè » !"
+      }
+    ]
+  },
+  {
+    "id": "lesson-6",
+    "title": "Survie Orale : Comprendre & Faire répéter",
+    "category": "Compréhension Orale",
+    "level": "A1.1",
+    "description": "Les phrases réflexes indispensables pour ralentir votre interlocuteur et débuter à l'oral.",
+    "items": [
+      {
+        "danois": "Kan du tale lidt langsommere?",
+        "phonetique": "Kan dou tè-le lit lang-som-mɐ-ɐ ?",
+        "francais": "Peux-tu parler un peu plus lentement ?",
+        "exemple": "Undskyld, jeg lærer dansk. Kan du tale lidt langsommere?",
+        "exemple_fr": "Excusez-moi, j'apprends le danois. Peux-tu parler un peu plus lentement ?",
+        "note": "Phrase magique au Danemark ! Dans « lidt » (un peu) et « undskyld » (pardon), le 'd' final est muet : on dit « lit » et « on-skul »."
+      },
+      {
+        "danois": "Undskyld, hvad sagde du?",
+        "phonetique": "On-skul, va sè-e dou ?",
+        "francais": "Excuse-moi, qu'as-tu dit ?",
+        "exemple": "Undskyld, hvad sagde du? Jeg hørte det ikke.",
+        "exemple_fr": "Excuse-moi, qu'as-tu dit ? Je ne l'ai pas entendu.",
+        "note": "Piège fréquent à l'écoute : « sagde » (a dit) s'écrit avec 'gd', mais les deux consonnes sont muettes ! À l'oral, on entend simplement « sè »."
+      },
+      {
+        "danois": "Jeg forstår lidt dansk",
+        "phonetique": "Yaï fo-stoˀ lit dansk",
+        "francais": "Je comprends un peu le danois",
+        "exemple": "Jeg forstår lidt dansk, men det er svært at udtale.",
+        "exemple_fr": "Je comprends un peu le danois, mais c'est difficile à prononcer.",
+        "note": "La lettre « å » dans « forstår » se prononce comme un 'o' ouvert français (comme dans 'port'), suivi d'un petit coup de glotte typique appelé le « stød »."
+      },
+      {
+        "danois": "Hvad betyder det på dansk?",
+        "phonetique": "Va bé-tu-ðɐ dé po dansk ?",
+        "francais": "Qu'est-ce que ça veut dire en danois ?",
+        "exemple": "Undskyld, hvad betyder det ord på dansk?",
+        "exemple_fr": "Excusez-moi, que signifie ce mot en danois ?",
+        "note": "Dans « det » (cela/ce), le 't' final est toujours muet : « det » se prononce exactement comme le français « dé »."
+      }
+    ]
+  },
+  {
+    "id": "lesson-7",
+    "title": "Prix, Nombres & Heures à l'oreille",
+    "category": "Compréhension Orale",
+    "level": "A1.2",
+    "description": "Comprendre un prix en caisse, les nombres inversés et l'heure au quotidien.",
+    "items": [
+      {
+        "danois": "Hvad koster det i alt?",
+        "phonetique": "Va kos-tɐ dé i alt ?",
+        "francais": "Combien cela coûte-t-il au total ?",
+        "exemple": "En kaffe og et brød, tak. Hvad koster det i alt?",
+        "exemple_fr": "Un café et un pain, merci. Combien cela coûte-t-il au total ?",
+        "note": "À la caisse, le caissier annonce souvent directement le montant suivi de « kroner » (couronnes) ou « tak »."
+      },
+      {
+        "danois": "Det bliver femogtyve kroner",
+        "phonetique": "Dé bli-ɐ fèm-o-tu-ve kro-nɐ",
+        "francais": "Cela fait vingt-cinq couronnes",
+        "exemple": "Det bliver femogtyve kroner. Vil du betale med kort?",
+        "exemple_fr": "Cela fait vingt-cinq couronnes. Voulez-vous payer par carte ?",
+        "note": "En danois, on dit l'unité AVANT la dizaine : « fem-og-tyve » = « cinq-et-vingt » (25). À l'oral, « og » (et) se prononce « o »."
+      },
+      {
+        "danois": "Vi mødes klokken halv otte",
+        "phonetique": "Vi meu-ðès klo-kèn hal å-de",
+        "francais": "On se retrouve à sept heures et demie",
+        "exemple": "Vi mødes foran stationen klokken halv otte.",
+        "exemple_fr": "On se retrouve devant la gare à sept heures et demie.",
+        "note": "Attention aux demi-heures ! « Halv otte » (demi de huit) signifie 7h30 (la moitié vers 8h), et non 8h30 !"
+      },
+      {
+        "danois": "Kan jeg betale med kort?",
+        "phonetique": "Kan yaï bé-tè-le mèð kort ?",
+        "francais": "Puis-je payer par carte ?",
+        "exemple": "Jeg har ingen kontanter. Kan jeg betale med kort?",
+        "exemple_fr": "Je n'ai pas d'espèces. Puis-je payer par carte ?",
+        "note": "Dans « med » (avec), le 'd' est doux (ou presque muet à vitesse rapide : « mè »)."
       }
     ]
   },
@@ -38,20 +123,23 @@
     "items": [
       {
         "danois": "Vi leder efter en lejlighed",
+        "phonetique": "Vi lé-ðɐ èf-tɐ èn laï-li-hèð",
         "francais": "Nous cherchons un appartement",
         "exemple": "Vi leder efter en lys lejlighed, hvor hunde er tilladt.",
         "exemple_fr": "Nous cherchons un appartement lumineux où les chiens sont autorisés.",
-        "note": "Le verbe « at lede efter » signifie « chercher ». Attention aux genres : « en lejlighed » (genre commun) vs « et hus » (genre neutre)."
+        "note": "Le verbe « at lede efter » signifie « chercher ». Dans « lejlighed », 'ej' se prononce 'aï' et le 'g' central est muet !"
       },
       {
         "danois": "Min hund er meget rolig",
+        "phonetique": "Min houn èr ma-èt ro-li",
         "francais": "Mon chien est très calme",
         "exemple": "Bare rolig, min hund er meget rolig og venlig.",
         "exemple_fr": "Pas d'inquiétude, mon chien est très calme et amical.",
-        "note": "« Bare rolig » est une expression très courante qui veut dire « Ne t'inquiète pas / Sois tranquille »."
+        "note": "À l'oral : le 'd' de « hund » est muet (« houn »), « meget » (très) se prononce « ma-èt » (g muet), et le 'g' final de « rolig » ne se prononce pas (« ro-li »)."
       },
       {
         "danois": "Jeg skal gå en tur med hunden",
+        "phonetique": "Yaï skal go èn tour mèð hou-nèn",
         "francais": "Je dois promener le chien",
         "exemple": "Jeg skal ud at gå en tur med hunden i parken.",
         "exemple_fr": "Je dois sortir promener le chien dans le parc.",
@@ -59,10 +147,11 @@
       },
       {
         "danois": "Jeg skal have et CPR-nummer",
+        "phonetique": "Yaï skal ha èt sé-pé-èr no-mɐ",
         "francais": "Je dois obtenir un numéro CPR",
         "exemple": "Jeg har en aftale hos kommunen for at få et CPR-nummer.",
         "exemple_fr": "J'ai rendez-vous à la mairie pour obtenir un numéro CPR.",
-        "note": "Le CPR-nummer est le numéro d'identification personnelle indispensable pour tout au Danemark (banque, médecin, salle de sport)."
+        "note": "Astuce d'écoute : le verbe « have » (avoir) perd presque toujours son 've' à l'oral et se prononce simplement « ha » !"
       }
     ]
   },
@@ -75,6 +164,7 @@
     "items": [
       {
         "danois": "Har I veganske muligheder?",
+        "phonetique": "Ha i vé-gèn-ske mou-li-hè-ðɐ ?",
         "francais": "Avez-vous des options véganes ?",
         "exemple": "Undskyld, jeg er vegetar. Har I veganske muligheder på menuen?",
         "exemple_fr": "Excusez-moi, je suis végétarien. Avez-vous des options véganes au menu ?",
@@ -82,24 +172,27 @@
       },
       {
         "danois": "Er det uden gluten og uden æg?",
+        "phonetique": "Èr dé ou-ðèn glou-tèn o ou-ðèn èg ?",
         "francais": "Est-ce sans gluten et sans œufs ?",
         "exemple": "Denne kage ser god ud, men er det uden gluten og uden æg?",
         "exemple_fr": "Ce gâteau a l'air bon, mais est-ce sans gluten et sans œufs ?",
-        "note": "« Uden » signifie « sans » et se prononce avec le 'd' doux danois. « Æg » se prononce presque comme 'ègue'."
+        "note": "« Uden » signifie « sans » et se prononce avec le 'd' doux danois. « Æg » se prononce presque comme 'ègue', et « og » (et) se prononce simplement « o »."
       },
       {
         "danois": "Hvor kan jeg købe kaffebønner?",
+        "phonetique": "Vo kan yaï keu-be ka-fe-beu-nɐ ?",
         "francais": "Où puis-je acheter des grains de café ?",
         "exemple": "Hvor kan jeg købe gode kaffebønner til min espressomaskine?",
         "exemple_fr": "Où puis-je acheter de bons grains de café pour ma machine à expresso ?",
-        "note": "Après une question commençant par un mot interrogatif (Hvor = Où), le verbe (« kan ») vient toujours avant le sujet (« jeg »)."
+        "note": "La voyelle « ø » dans « købe » et « bønner » se prononce comme le « eu » français de « peu » ou « beurre ». Le 'h' de « Hvor » est muet."
       },
       {
         "danois": "Jeg dyrker styrketræning",
+        "phonetique": "Yaï dur-kɐ stur-ke-trè-ning",
         "francais": "Je fais de la musculation",
         "exemple": "Jeg dyrker styrketræning i fitnesscenteret fire gange om ugen.",
         "exemple_fr": "Je fais de la musculation à la salle de sport quatre fois par semaine.",
-        "note": "Pour le sport ou une activité régulière, les Danois utilisent le verbe « at dyrke » (littéralement cultiver/pratiquer)."
+        "note": "Pour le sport ou une activité régulière, les Danois utilisent le verbe « at dyrke ». Le 'y' danois se prononce comme le 'u' français (lèvres arrondies)."
       }
     ]
   },
@@ -112,24 +205,27 @@
     "items": [
       {
         "danois": "Jeg spiser et æble hver dag",
+        "phonetique": "Yaï spi-sɐ èt è-ble vèr dè",
         "francais": "Je mange une pomme tous les jours",
         "exemple": "Jeg køber frisk frugt og spiser et æble hver dag.",
         "exemple_fr": "J'achète des fruits frais et je mange une pomme tous les jours.",
-        "note": "« Æble » est un mot neutre, on utilise donc l'article « et » (et æble). Au défini, cela devient « æblet » (la pomme)."
+        "note": "« Æble » est un mot neutre (« et æble »). Dans « hver » (chaque), le 'h' est muet : on entend « vèr »."
       },
       {
         "danois": "Jeg bager med modne bananer",
+        "phonetique": "Yaï bè-ɐ mèð moð-ne ba-nè-nɐ",
         "francais": "Je pâtisse avec des bananes mûres",
         "exemple": "Jeg bager en lækker banankage uden æg med modne bananer.",
         "exemple_fr": "Je prépare un délicieux gâteau à la banane sans œufs avec des bananes mûres.",
-        "note": "Le verbe « at bage » s'utilise spécifiquement pour la cuisson au four (pain, gâteaux, pâte à pizza)."
+        "note": "Dans « bager », le 'g' entre deux voyelles s'efface complètement à l'oral (« bè-ɐ »)."
       },
       {
         "danois": "Danske jordbær er meget søde",
+        "phonetique": "Dan-ske yo-bèr èr ma-èt seu-ðe",
         "francais": "Les fraises danoises sont très sucrées",
         "exemple": "Om sommeren spiser vi danske jordbær og appelsiner.",
         "exemple_fr": "En été, nous mangeons des fraises danoises et des oranges.",
-        "note": "« Jordbær » signifie littéralement « baie de terre » (jord = terre, bær = baie). Il ne change pas d'orthographe au pluriel !"
+        "note": "Dans « jordbær » (fraise), le 'j' initial se prononce toujours comme le 'y' de 'yaourt', et le 'd' de 'jord' est muet (« yo-bèr ») !"
       }
     ]
   },
@@ -142,24 +238,27 @@
     "items": [
       {
         "danois": "Jeg har en aftale hos lægen",
+        "phonetique": "Yaï ha èn af-tè-le hos lè-yèn",
         "francais": "J'ai un rendez-vous chez le médecin",
         "exemple": "Jeg kan ikke arbejde i morgen, jeg har en aftale hos lægen.",
         "exemple_fr": "Je ne peux pas travailler demain, j'ai un rendez-vous chez le médecin.",
-        "note": "La préposition « hos » correspond exactement au français « chez » (hos lægen = chez le médecin, hos dyrlægen = chez le vétérinaire)."
+        "note": "La préposition « hos » correspond au français « chez ». Dans « lægen » (le médecin), le 'g' est adouci et glisse vers un son 'y'."
       },
       {
         "danois": "Jeg er syg og har ondt i hovedet",
+        "phonetique": "Yaï èr su o ha ont i ho-ðèt",
         "francais": "Je suis malade et j'ai mal à la tête",
         "exemple": "Jeg bliver hjemme i dag, fordi jeg er syg og har ondt i hovedet.",
         "exemple_fr": "Je reste à la maison aujourd'hui parce que je suis malade et j'ai mal à la tête.",
-        "note": "Pour exprimer une douleur physique, on utilise la structure « at have ondt i + [partie du corps] »."
+        "note": "Exemple typique de réduction orale danoise : « hovedet » (la tête) s'écrit en 3 syllabes mais se prononce en 2 (« ho-ðèt ») !"
       },
       {
         "danois": "Hvor ligger det nærmeste apotek?",
+        "phonetique": "Vo li-gɐ dé nèr-mè-ste a-po-ték ?",
         "francais": "Où se trouve la pharmacie la plus proche ?",
         "exemple": "Jeg skal hente medicin. Hvor ligger det nærmeste apotek?",
         "exemple_fr": "Je dois chercher des médicaments. Où se trouve la pharmacie la plus proche ?",
-        "note": "Les Danois utilisent le verbe de position « at ligge » (être allongé/situé) pour indiquer l'emplacement d'un bâtiment ou d'une ville."
+        "note": "Les Danois utilisent le verbe de position « at ligge » (être situé) pour indiquer l'emplacement d'un bâtiment ou d'une ville."
       }
     ]
   }
