@@ -33,6 +33,88 @@
     ]
   },
   {
+    "id": "lesson-8",
+    "title": "Grammaire : Je, Tu, Il, Nous, Vous, Ils",
+    "category": "Grammaire & Chiffres",
+    "level": "A1.1",
+    "description": "Maîtriser tous les pronoms personnels sujets et la conjugaison invariable des verbes.",
+    "items": [
+      {
+        "danois": "Jeg taler og du lytter",
+        "phonetique": "Yaï tè-lɐ o dou lu-tɐ",
+        "francais": "Je parle et tu écoutes",
+        "exemple": "Jeg taler lidt dansk, og du lytter tålmodigt.",
+        "exemple_fr": "Je parle un peu danois et tu écoutes patiemment.",
+        "note": "Bonne nouvelle : en danois, le verbe ne change JAMAIS selon la personne ! « Jeg taler, du taler, han taler, vi taler »."
+      },
+      {
+        "danois": "Han bor her og hun arbejder der",
+        "phonetique": "Han boɐ hèɐ o houn ar-baï-dɐ dèɐ",
+        "francais": "Il habite ici et elle travaille là-bas",
+        "exemple": "Han bor i København, og hun arbejder i Aarhus.",
+        "exemple_fr": "Il habite à Copenhague et elle travaille à Aarhus.",
+        "note": "« Han » (il) et « hun » (elle) ne s'utilisent que pour les êtres humains. Pour un objet ou un animal, on utilise « den » (genre commun) ou « det » (genre neutre)."
+      },
+      {
+        "danois": "Vi kommer, men kommer I også?",
+        "phonetique": "Vi ko-mɐ, mèn ko-mɐ i o-so ?",
+        "francais": "Nous venons, mais venez-vous aussi ?",
+        "exemple": "Vi kommer klokken syv. Kommer I også til middag?",
+        "exemple_fr": "Nous venons à sept heures. Venez-vous aussi dîner ?",
+        "note": "« Vi » = nous. « I » (toujours avec une majuscule !) = vous au pluriel, pour ne pas le confondre avec la préposition « i » (dans)."
+      },
+      {
+        "danois": "De forstår os meget godt",
+        "phonetique": "Di fo-stoˀ os ma-èt gât",
+        "francais": "Ils nous comprennent très bien",
+        "exemple": "De kommer fra Danmark, og de forstår os meget godt.",
+        "exemple_fr": "Ils viennent du Danemark et ils nous comprennent très bien.",
+        "note": "Piège de lecture : « de » (ils / elles) s'écrit avec un 'e', mais se prononce toujours « di » !"
+      }
+    ]
+  },
+  {
+    "id": "lesson-9",
+    "title": "Compter en danois : Chiffres & Dizaines",
+    "category": "Grammaire & Chiffres",
+    "level": "A1.1",
+    "description": "Apprendre à compter de 1 à 100 et comprendre l'ordre inversé des chiffres danois.",
+    "items": [
+      {
+        "danois": "En, to, tre, fire, fem",
+        "phonetique": "Én, to, tré, fi-ɐ, fèm",
+        "francais": "Un, deux, trois, quatre, cinq",
+        "exemple": "Vi tæller sammen: en, to, tre, fire, fem!",
+        "exemple_fr": "Nous comptons ensemble : un, deux, trois, quatre, cinq !",
+        "note": "Pour dire « un / une » devant un nom, on accorde selon le genre : « en kop » (une tasse, commun) mais « et glas » (un verre, neutre)."
+      },
+      {
+        "danois": "Seks, syv, otte, ni, ti",
+        "phonetique": "Sèks, suw, å-de, ni, ti",
+        "francais": "Six, sept, huit, neuf, dix",
+        "exemple": "Jeg arbejder fra klokken otte til klokken fire.",
+        "exemple_fr": "Je travaille de huit heures à quatre heures.",
+        "note": "Attention à la prononciation de 7 (« syv » → 'suw') et de 8 (« otte » → 'å-de' avec un o ouvert)."
+      },
+      {
+        "danois": "Elleve, tolv, seksten, tyve",
+        "phonetique": "Èl-ve, tôl, saï-stèn, tu-ve",
+        "francais": "Onze, douze, seize, vingt",
+        "exemple": "Der er seksten elever og tyve stole i lokalet.",
+        "exemple_fr": "Il y a seize élèves et vingt chaises dans la salle.",
+        "note": "Piège classique à l'oral : 16 s'écrit « seksten » mais se prononce « saï-stèn » (et non 'seks-ten') !"
+      },
+      {
+        "danois": "Enogtyve, tredive, halvtreds, hundrede",
+        "phonetique": "Én-o-tu-ve, trèl-ve, hal-très, houn-rè-ðe",
+        "francais": "Vingt-et-un, trente, cinquante, cent",
+        "exemple": "Min far er halvtreds år gammel, og jeg er syvogtyve.",
+        "exemple_fr": "Mon père a cinquante ans et j'en ai vingt-sept.",
+        "note": "À partir de 21, l'unité passe toujours AVANT la dizaine : 27 = « syv-og-tyve » (sept-et-vingt). À partir de 50, on compte par vingtaines (halvtreds = 2,5 × 20 = 50)."
+      }
+    ]
+  },
+  {
     "id": "lesson-6",
     "title": "Survie Orale : Comprendre & Faire répéter",
     "category": "Compréhension Orale",

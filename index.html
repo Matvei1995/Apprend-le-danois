@@ -35,11 +35,12 @@
 
             <!-- Navigation Desktop -->
             <nav class="hidden md:flex items-center space-x-1">
-                <button onclick="switchMainView('courses')" id="nav-courses" class="nav-btn px-3.5 py-2 rounded-lg font-bold text-sm bg-orange-50 text-[#FF5A00]">Parcours</button>
-                <button onclick="switchMainView('oral-lab')" id="nav-oral-lab" class="nav-btn px-3.5 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100">Oral & Sons</button>
-                <button onclick="switchMainView('ai-generator')" id="nav-ai-generator" class="nav-btn px-3.5 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100">Créateur IA</button>
-                <button onclick="switchMainView('ai-tutor')" id="nav-ai-tutor" class="nav-btn px-3.5 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100">Dialogue IA</button>
-                <button onclick="switchMainView('vocab')" id="nav-vocab" class="nav-btn px-3.5 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100">Lexique</button>
+                <button onclick="switchMainView('courses')" id="nav-courses" class="nav-btn px-3 py-2 rounded-lg font-bold text-sm bg-orange-50 text-[#FF5A00]">Parcours</button>
+                <button onclick="switchMainView('grammar')" id="nav-grammar" class="nav-btn px-3 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100">Grammaire</button>
+                <button onclick="switchMainView('oral-lab')" id="nav-oral-lab" class="nav-btn px-3 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100">Oral & Sons</button>
+                <button onclick="switchMainView('ai-generator')" id="nav-ai-generator" class="nav-btn px-3 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100">Créateur IA</button>
+                <button onclick="switchMainView('ai-tutor')" id="nav-ai-tutor" class="nav-btn px-3 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100">Dialogue IA</button>
+                <button onclick="switchMainView('vocab')" id="nav-vocab" class="nav-btn px-3 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100">Lexique</button>
             </nav>
 
             <!-- Contrôle Vitesse Audio + Statut IA & Score -->
@@ -114,6 +115,159 @@
 
             <div id="lessons-grid" class="grid grid-cols-1 gap-4">
                 <!-- Généré dynamiquement -->
+            </div>
+        </section>
+
+        <!-- VUE GRAMMAIRE : PRONOMS (JE, TU, IL...), CHIFFRES POUR COMPTER & BASES -->
+        <section id="view-grammar" class="main-view hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-[#FF5A00] bg-orange-50 px-2.5 py-1 rounded-md">Fiches Interactives & Audio</span>
+                        <h1 class="text-2xl font-extrabold text-slate-900 mt-2">Grammaire & Chiffres Danois</h1>
+                        <p class="text-sm text-slate-500 mt-0.5">Cliquez sur chaque pronom, verbe ou chiffre pour l'écouter à votre vitesse ou au ralenti (0.5x).</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="startLesson('lesson-8', 'full')" class="px-3.5 py-2 bg-orange-50 hover:bg-orange-100 text-[#FF5A00] border border-orange-200 rounded-xl text-xs font-extrabold transition">
+                            Exercer : Je, Tu, Il ➔
+                        </button>
+                        <button onclick="startLesson('lesson-9', 'full')" class="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-extrabold transition">
+                            Exercer : Les Chiffres ➔
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sous-onglets Grammaire -->
+                <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                    <button onclick="switchGrammarTab('pronouns')" id="gram-tab-pronouns" class="gram-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-orange-50 text-[#FF5A00] border border-orange-200">👤 Je, Tu, Il, Nous, Vous, Ils</button>
+                    <button onclick="switchGrammarTab('counting')" id="gram-tab-counting" class="gram-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200">🔢 Chiffres pour compter (0 à 1 000+)</button>
+                    <button onclick="switchGrammarTab('rules')" id="gram-tab-rules" class="gram-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200">📐 Verbes, Genres (en/et) & Phrases</button>
+                </div>
+            </div>
+
+            <!-- SOUS-PANNEAU 1 : PRONOMS PERSONNELS (JE, TU, IL...) + COMPLÉMENTS & POSSESSIFS -->
+            <div id="gram-panel-pronouns" class="gram-panel space-y-6">
+                <!-- Astuce Conjugaison Invariable -->
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <span class="text-xs font-extrabold uppercase text-emerald-800">La meilleure nouvelle de la grammaire danoise</span>
+                        <h3 class="text-base font-extrabold text-emerald-950">Aucune conjugaison selon la personne !</h3>
+                        <p class="text-xs text-emerald-900 leading-relaxed">
+                            Le verbe garde <strong>exactement la même forme</strong> pour <em>je, tu, il, elle, nous, vous, ils</em>. Pour former le présent, on ajoute simplement <strong>-r</strong> à l'infinitif : <em>at tale</em> (parler) ➔ <strong>jeg taler, du taler, han taler, vi taler, I taler, de taler</strong>.
+                        </p>
+                    </div>
+                    <button data-speak="jeg taler, du taler, han taler, hun taler, vi taler, I taler, de taler" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shrink-0 shadow-sm">
+                        🔊 Écouter toute la conjugaison
+                    </button>
+                </div>
+
+                <!-- Cartes des Pronoms Sujets (Je, Tu, Il, Elle, On, Nous, Vous, Ils) -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">1. Les pronoms sujets (Je, Tu, Il, Elle, Nous, Vous, Ils)</h3>
+                        <p class="text-xs text-slate-500">Indispensables devant chaque verbe (on n'omet jamais le pronom en danois).</p>
+                    </div>
+                    <div id="grammar-subject-pronouns" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- Tableau récapitulatif complet : Sujet / Complément (moi, toi...) / Possessif (mon, ton...) -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4 overflow-x-auto">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">2. Tableau complet : Sujet • Complément (moi, toi…) • Possessif (mon, ton…)</h3>
+                        <p class="text-xs text-slate-500">Cliquez sur n'importe quelle case en danois pour entendre sa prononciation.</p>
+                    </div>
+                    <table class="w-full text-left border-collapse min-w-[540px]">
+                        <thead>
+                            <tr class="border-b-2 border-slate-200 text-xs font-extrabold uppercase text-slate-500">
+                                <th class="py-2.5 pr-3">Français</th>
+                                <th class="py-2.5 px-3">Sujet (Je, Tu…)</th>
+                                <th class="py-2.5 px-3">Complément (Moi, Toi…)</th>
+                                <th class="py-2.5 pl-3">Possessif (Mon, Ton…)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="grammar-pronouns-table" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+
+                <!-- Mini-Quiz rapide Pronoms -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase text-[#FF5A00]">Test éclair</span>
+                            <h3 class="text-lg font-extrabold text-slate-900">Mini-Quiz : Choisissez le bon pronom danois</h3>
+                        </div>
+                        <button onclick="nextPronounQuiz()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold text-slate-700">Autre question ↻</button>
+                    </div>
+                    <div id="grammar-pronoun-quiz" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- SOUS-PANNEAU 2 : LES CHIFFRES POUR COMPTER -->
+            <div id="gram-panel-counting" class="gram-panel hidden space-y-6">
+                <!-- Convertisseur interactif : tapez un chiffre -> écriture + audio danois -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase text-[#FF5A00]">Outil Interactif</span>
+                        <h3 class="text-lg font-extrabold text-slate-900">Convertisseur & Lecteur Vocal de Nombres (0 à 9 999)</h3>
+                        <p class="text-xs text-slate-500">Tapez n'importe quel nombre pour voir comment il se construit et s'entend en danois.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <input id="grammar-num-input" type="number" min="0" max="9999" value="25" oninput="updateGrammarNumberConverter()" class="w-full sm:w-36 px-4 py-3 rounded-xl border-2 border-slate-300 font-extrabold text-2xl text-center focus:outline-none focus:border-[#FF5A00]">
+                        <div class="flex-grow p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <p id="grammar-num-danish" class="text-xl font-extrabold text-slate-900">femogtyve</p>
+                                <p id="grammar-num-explain" class="text-xs font-semibold text-indigo-600 mt-0.5">5 (fem) + og (et) + 20 (tyve)</p>
+                            </div>
+                            <div class="flex gap-2 shrink-0">
+                                <button onclick="speakConverterNumber(null)" class="px-4 py-2.5 babbel-orange text-white font-extrabold rounded-xl text-xs shadow-sm">🔊 Écouter</button>
+                                <button onclick="speakConverterNumber(0.5)" class="px-3 py-2.5 bg-amber-50 border border-amber-200 text-amber-900 font-extrabold rounded-xl text-xs">🐢 0.5x</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1. Compter de 0 à 12 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">1. Les chiffres de base : de 0 à 12</h3>
+                        <p class="text-xs text-slate-500">Pour « 1 », on utilise <strong>en</strong> devant un nom commun (<em>en hund</em>) et <strong>et</strong> devant un nom neutre (<em>et hus</em>). Lorsqu'on compte seul : <em>en, to, tre…</em></p>
+                    </div>
+                    <div id="counting-0-12" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+                </div>
+
+                <!-- 2. Compter de 13 à 20 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">2. De 13 à 20 (les terminaisons en « -ten »)</h3>
+                        <p class="text-xs text-slate-500">Attention à la prononciation orale de <strong>14 (fjorten)</strong>, <strong>16 (seksten → saï-stèn)</strong> et <strong>17 (sytten → seu-dèn)</strong> !</p>
+                    </div>
+                    <div id="counting-13-20" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+                </div>
+
+                <!-- 3. Les dizaines de 20 à 100 & grands nombres -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">3. Les dizaines (20 à 100) & Grands nombres (1 000, 1 000 000)</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Règle des nombres composés (21 à 99) : on dit toujours <strong>l'unité AVANT la dizaine</strong> avec <em>og</em> (« o ») au milieu : <strong>32</strong> = <em>to-og-tredive</em> (deux-et-trente). À partir de 50, le danois compte par vingtaines (<em>tres</em> = 3×20 = 60 ; <em>halvtreds</em> = 2,5×20 = 50).
+                        </p>
+                    </div>
+                    <div id="counting-tens-big" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+                </div>
+
+                <!-- 4. Les nombres ordinaux (1er, 2e, 3e...) -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">4. Les nombres ordinaux (1er, 2e, 3e… — Dates & Étages)</h3>
+                        <p class="text-xs text-slate-500">Très utiles pour dire une date (<em>den første maj</em> = le 1er mai) ou un étage.</p>
+                    </div>
+                    <div id="counting-ordinals" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+                </div>
+            </div>
+
+            <!-- SOUS-PANNEAU 3 : RÈGLES FONDAMENTALES (GENRES EN/ET, ARTICLE DÉFINI, PHRASES) -->
+            <div id="gram-panel-rules" class="gram-panel hidden space-y-4">
+                <div id="grammar-core-rules" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </div>
         </section>
 
@@ -402,11 +556,12 @@
 
     <!-- NAVIGATION MOBILE BASSE -->
     <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around py-2 z-30">
-        <button onclick="switchMainView('courses')" id="mnav-courses" class="mnav-btn flex flex-col items-center p-1 text-[11px] font-bold text-[#FF5A00]"><span>📚</span><span>Cours</span></button>
-        <button onclick="switchMainView('oral-lab')" id="mnav-oral-lab" class="mnav-btn flex flex-col items-center p-1 text-[11px] font-bold text-slate-500"><span>🎧</span><span>Oral</span></button>
-        <button onclick="switchMainView('ai-generator')" id="mnav-ai-generator" class="mnav-btn flex flex-col items-center p-1 text-[11px] font-bold text-slate-500"><span>✨</span><span>Créer IA</span></button>
-        <button onclick="switchMainView('ai-tutor')" id="mnav-ai-tutor" class="mnav-btn flex flex-col items-center p-1 text-[11px] font-bold text-slate-500"><span>💬</span><span>Tuteur</span></button>
-        <button onclick="switchMainView('vocab')" id="mnav-vocab" class="mnav-btn flex flex-col items-center p-1 text-[11px] font-bold text-slate-500"><span>🗂️</span><span>Lexique</span></button>
+        <button onclick="switchMainView('courses')" id="mnav-courses" class="mnav-btn flex flex-col items-center p-1 text-[10px] font-bold text-[#FF5A00]"><span>📚</span><span>Cours</span></button>
+        <button onclick="switchMainView('grammar')" id="mnav-grammar" class="mnav-btn flex flex-col items-center p-1 text-[10px] font-bold text-slate-500"><span>📐</span><span>Grammaire</span></button>
+        <button onclick="switchMainView('oral-lab')" id="mnav-oral-lab" class="mnav-btn flex flex-col items-center p-1 text-[10px] font-bold text-slate-500"><span>🎧</span><span>Oral</span></button>
+        <button onclick="switchMainView('ai-generator')" id="mnav-ai-generator" class="mnav-btn flex flex-col items-center p-1 text-[10px] font-bold text-slate-500"><span>✨</span><span>Créer IA</span></button>
+        <button onclick="switchMainView('ai-tutor')" id="mnav-ai-tutor" class="mnav-btn flex flex-col items-center p-1 text-[10px] font-bold text-slate-500"><span>💬</span><span>Tuteur</span></button>
+        <button onclick="switchMainView('vocab')" id="mnav-vocab" class="mnav-btn flex flex-col items-center p-1 text-[10px] font-bold text-slate-500"><span>🗂️</span><span>Lexique</span></button>
     </nav>
 
     <script>
@@ -527,6 +682,88 @@
                                                 "exemple": "Det var hyggeligt! Tak for i dag.",
                                                 "exemple_fr": "C'était très sympa ! Merci pour aujourd'hui.",
                                                 "note": "Expression culturelle incontournable au Danemark en se quittant. Attention : le 'g' de « dag » est muet, on entend presque « dè » !"
+                                    }
+                        ]
+            },
+            {
+                        "id": "lesson-8",
+                        "title": "Grammaire : Je, Tu, Il, Nous, Vous, Ils",
+                        "category": "Grammaire & Chiffres",
+                        "level": "A1.1",
+                        "description": "Maîtriser tous les pronoms personnels sujets et la conjugaison invariable des verbes.",
+                        "items": [
+                                    {
+                                                "danois": "Jeg taler og du lytter",
+                                                "phonetique": "Yaï tè-lɐ o dou lu-tɐ",
+                                                "francais": "Je parle et tu écoutes",
+                                                "exemple": "Jeg taler lidt dansk, og du lytter tålmodigt.",
+                                                "exemple_fr": "Je parle un peu danois et tu écoutes patiemment.",
+                                                "note": "Bonne nouvelle : en danois, le verbe ne change JAMAIS selon la personne ! « Jeg taler, du taler, han taler, vi taler »."
+                                    },
+                                    {
+                                                "danois": "Han bor her og hun arbejder der",
+                                                "phonetique": "Han boɐ hèɐ o houn ar-baï-dɐ dèɐ",
+                                                "francais": "Il habite ici et elle travaille là-bas",
+                                                "exemple": "Han bor i København, og hun arbejder i Aarhus.",
+                                                "exemple_fr": "Il habite à Copenhague et elle travaille à Aarhus.",
+                                                "note": "« Han » (il) et « hun » (elle) ne s'utilisent que pour les êtres humains. Pour un objet ou un animal, on utilise « den » (genre commun) ou « det » (genre neutre)."
+                                    },
+                                    {
+                                                "danois": "Vi kommer, men kommer I også?",
+                                                "phonetique": "Vi ko-mɐ, mèn ko-mɐ i o-so ?",
+                                                "francais": "Nous venons, mais venez-vous aussi ?",
+                                                "exemple": "Vi kommer klokken syv. Kommer I også til middag?",
+                                                "exemple_fr": "Nous venons à sept heures. Venez-vous aussi dîner ?",
+                                                "note": "« Vi » = nous. « I » (toujours avec une majuscule !) = vous au pluriel, pour ne pas le confondre avec la préposition « i » (dans)."
+                                    },
+                                    {
+                                                "danois": "De forstår os meget godt",
+                                                "phonetique": "Di fo-stoˀ os ma-èt gât",
+                                                "francais": "Ils nous comprennent très bien",
+                                                "exemple": "De kommer fra Danmark, og de forstår os meget godt.",
+                                                "exemple_fr": "Ils viennent du Danemark et ils nous comprennent très bien.",
+                                                "note": "Piège de lecture : « de » (ils / elles) s'écrit avec un 'e', mais se prononce toujours « di » !"
+                                    }
+                        ]
+            },
+            {
+                        "id": "lesson-9",
+                        "title": "Compter en danois : Chiffres & Dizaines",
+                        "category": "Grammaire & Chiffres",
+                        "level": "A1.1",
+                        "description": "Apprendre à compter de 1 à 100 et comprendre l'ordre inversé des chiffres danois.",
+                        "items": [
+                                    {
+                                                "danois": "En, to, tre, fire, fem",
+                                                "phonetique": "Én, to, tré, fi-ɐ, fèm",
+                                                "francais": "Un, deux, trois, quatre, cinq",
+                                                "exemple": "Vi tæller sammen: en, to, tre, fire, fem!",
+                                                "exemple_fr": "Nous comptons ensemble : un, deux, trois, quatre, cinq !",
+                                                "note": "Pour dire « un / une » devant un nom, on accorde selon le genre : « en kop » (une tasse, commun) mais « et glas » (un verre, neutre)."
+                                    },
+                                    {
+                                                "danois": "Seks, syv, otte, ni, ti",
+                                                "phonetique": "Sèks, suw, å-de, ni, ti",
+                                                "francais": "Six, sept, huit, neuf, dix",
+                                                "exemple": "Jeg arbejder fra klokken otte til klokken fire.",
+                                                "exemple_fr": "Je travaille de huit heures à quatre heures.",
+                                                "note": "Attention à la prononciation de 7 (« syv » → 'suw') et de 8 (« otte » → 'å-de' avec un o ouvert)."
+                                    },
+                                    {
+                                                "danois": "Elleve, tolv, seksten, tyve",
+                                                "phonetique": "Èl-ve, tôl, saï-stèn, tu-ve",
+                                                "francais": "Onze, douze, seize, vingt",
+                                                "exemple": "Der er seksten elever og tyve stole i lokalet.",
+                                                "exemple_fr": "Il y a seize élèves et vingt chaises dans la salle.",
+                                                "note": "Piège classique à l'oral : 16 s'écrit « seksten » mais se prononce « saï-stèn » (et non 'seks-ten') !"
+                                    },
+                                    {
+                                                "danois": "Enogtyve, tredive, halvtreds, hundrede",
+                                                "phonetique": "Én-o-tu-ve, trèl-ve, hal-très, houn-rè-ðe",
+                                                "francais": "Vingt-et-un, trente, cinquante, cent",
+                                                "exemple": "Min far er halvtreds år gammel, og jeg er syvogtyve.",
+                                                "exemple_fr": "Mon père a cinquante ans et j'en ai vingt-sept.",
+                                                "note": "À partir de 21, l'unité passe toujours AVANT la dizaine : 27 = « syv-og-tyve » (sept-et-vingt). À partir de 50, on compte par vingtaines (halvtreds = 2,5 × 20 = 50)."
                                     }
                         ]
             },
@@ -2314,6 +2551,388 @@ Génère exactement 4 éléments dans "items". Assure-toi que le danois est natu
         }
 
         // ========================================================
+        // 7B. MODULE GRAMMAIRE : PRONOMS (JE, TU, IL...) & CHIFFRES POUR COMPTER
+        // ========================================================
+        const subjectPronounsData = [
+            { dk: "jeg", ph: "yaï (ou 'ya' rapide)", fr: "Je", ex: "Jeg lærer dansk.", ex_fr: "J'apprends le danois.", tip: "Toujours en minuscule au milieu d'une phrase." },
+            { dk: "du", ph: "dou", fr: "Tu", ex: "Hvad laver du?", ex_fr: "Que fais-tu ?", tip: "Au Danemark, on tutoie presque tout le monde (collègues, commerçants, professeurs)." },
+            { dk: "han", ph: "han", fr: "Il (humain)", ex: "Han bor i Danmark.", ex_fr: "Il habite au Danemark.", tip: "Uniquement pour une personne de sexe masculin." },
+            { dk: "hun", ph: "houn", fr: "Elle (humain)", ex: "Hun arbejder her.", ex_fr: "Elle travaille ici.", tip: "Uniquement pour une personne de sexe féminin." },
+            { dk: "den / det", ph: "dèn / dé", fr: "Il / Elle (objet ou animal) • Ce", ex: "Hunden? Den er sød. Huset? Det er stort.", ex_fr: "Le chien ? Il est mignon. La maison ? Elle est grande.", tip: "« den » remplace un mot en 'en' (genre commun), « det » remplace un mot en 'et' (neutre)." },
+            { dk: "man", ph: "man", fr: "On (général)", ex: "Man cykler meget i København.", ex_fr: "On fait beaucoup de vélo à Copenhague.", tip: "Exactement comme le « on » général en français." },
+            { dk: "vi", ph: "vi", fr: "Nous", ex: "Vi spiser sammen.", ex_fr: "Nous mangeons ensemble.", tip: "En français courant on dit souvent 'on', mais pour dire 'nous', utilisez toujours « vi » !" },
+            { dk: "I", ph: "i", fr: "Vous (pluriel)", ex: "Kommer I i aften?", ex_fr: "Venez-vous ce soir ?", tip: "Toujours avec un I MAJUSCULE pour le distinguer de « i » (dans)." },
+            { dk: "de", ph: "di", fr: "Ils / Elles", ex: "De taler hurtigt!", ex_fr: "Ils parlent vite !", tip: "Attention à la prononciation : s'écrit « de » mais se prononce « di » ! (« De » majuscule = 'vous' de politesse très formel/royal)." }
+        ];
+
+        const pronounsTableData = [
+            { fr: "1re pers. singulier", subj: "jeg (je)", subjSpeak: "jeg", obj: "mig [maï] (moi/me)", objSpeak: "mig", poss: "min / mit / mine (mon, ma, mes)", possSpeak: "min, mit, mine" },
+            { fr: "2e pers. singulier", subj: "du (tu)", subjSpeak: "du", obj: "dig [daï] (toi/te)", objSpeak: "dig", poss: "din / dit / dine (ton, ta, tes)", possSpeak: "din, dit, dine" },
+            { fr: "3e pers. masc.", subj: "han (il)", subjSpeak: "han", obj: "ham (lui/le)", objSpeak: "ham", poss: "hans / sin, sit, sine (son, sa, ses)", possSpeak: "hans, sin" },
+            { fr: "3e pers. fém.", subj: "hun (elle)", subjSpeak: "hun", obj: "hende [hè-ne] (elle/la)", objSpeak: "hende", poss: "hendes / sin, sit, sine (son, sa, ses)", possSpeak: "hendes, sin" },
+            { fr: "Objet / Animal", subj: "den / det [dé]", subjSpeak: "den, det", obj: "den / det", objSpeak: "den, det", poss: "dens / dets", possSpeak: "dens, dets" },
+            { fr: "1re pers. pluriel", subj: "vi (nous)", subjSpeak: "vi", obj: "os [os] (nous)", objSpeak: "os", poss: "vores (notre, nos — invariable !)", possSpeak: "vores" },
+            { fr: "2e pers. pluriel", subj: "I (vous - groupe)", subjSpeak: "I", obj: "jer [yèr] (vous)", objSpeak: "jer", poss: "jeres (votre, vos — invariable !)", possSpeak: "jeres" },
+            { fr: "3e pers. pluriel", subj: "de [di] (ils / elles)", subjSpeak: "de", obj: "dem [dèm] (eux/les)", objSpeak: "dem", poss: "deres (leur, leurs — invariable !)", possSpeak: "deres" }
+        ];
+
+        const pronounQuizBank = [
+            { q: "___ hedder Matvei. (Je m'appelle Matvei)", answer: "Jeg", choices: ["Jeg", "Mig", "Du", "Vi"], explain: "« Jeg » est le pronom sujet « Je »." },
+            { q: "Hvor bor ___? (Où habites-tu ?)", answer: "du", choices: ["du", "dig", "I", "han"], explain: "« du » = tu (sujet)." },
+            { q: "___ taler meget hurtigt! (Ils parlent très vite !)", answer: "De", choices: ["De", "Dem", "Vi", "I"], explain: "« De » (prononcé 'di') = Ils / Elles." },
+            { q: "Har ___ veganske muligheder? (Avez-vous [l'équipe du restaurant] des options véganes ?)", answer: "I", choices: ["I", "du", "vi", "jer"], explain: "« I » (avec majuscule) = Vous au pluriel." },
+            { q: "Kan du hjælpe ___? (Peux-tu m'aider ?)", answer: "mig", choices: ["mig", "jeg", "min", "os"], explain: "Après le verbe (complément), « je/me/moi » devient « mig » (prononcé 'maï')." },
+            { q: "Min bror bor i Odense. ___ er læge. (Mon frère habite à Odense. Il est médecin.)", answer: "Han", choices: ["Han", "Hun", "Den", "Ham"], explain: "« Han » = Il (pour une personne)." },
+            { q: "Vi har en hund. ___ er meget rolig. (Nous avons un chien. Il est très calme.)", answer: "Den", choices: ["Den", "Han", "Det", "De"], explain: "« en hund » est de genre commun ('en'), on le reprend donc par « den » !" }
+        ];
+
+        const counting0to12 = [
+            { n: "0", dk: "nul", ph: "noul" },
+            { n: "1", dk: "en / et", speak: "en, et", ph: "én / èt" },
+            { n: "2", dk: "to", ph: "to" },
+            { n: "3", dk: "tre", ph: "tré" },
+            { n: "4", dk: "fire", ph: "fi-ɐ" },
+            { n: "5", dk: "fem", ph: "fèm" },
+            { n: "6", dk: "seks", ph: "sèks" },
+            { n: "7", dk: "syv", ph: "suw" },
+            { n: "8", dk: "otte", ph: "å-de" },
+            { n: "9", dk: "ni", ph: "ni" },
+            { n: "10", dk: "ti", ph: "ti" },
+            { n: "11", dk: "elleve", ph: "èl-ve" },
+            { n: "12", dk: "tolv", ph: "tôl (v muet)" }
+        ];
+
+        const counting13to20 = [
+            { n: "13", dk: "tretten", ph: "tra-dèn" },
+            { n: "14", dk: "fjorten", ph: "fyoɐ-dèn" },
+            { n: "15", dk: "femten", ph: "fèm-dèn" },
+            { n: "16", dk: "seksten", ph: "saï-stèn ⚠️" },
+            { n: "17", dk: "sytten", ph: "seu-dèn ⚠️" },
+            { n: "18", dk: "atten", ph: "a-dèn" },
+            { n: "19", dk: "nitten", ph: "ni-dèn" },
+            { n: "20", dk: "tyve", ph: "tu-ve" }
+        ];
+
+        const countingTensAndBig = [
+            { n: "20", dk: "tyve", ph: "tu-ve", logic: "Ex: 21 = enogtyve (1 et 20)" },
+            { n: "30", dk: "tredive", ph: "trèl-ve", logic: "Ex: 34 = fireogtredive (4 et 30)" },
+            { n: "40", dk: "fyrre", ph: "feu-ɐ", logic: "Ex: 45 = femogfyrre (5 et 40)" },
+            { n: "50", dk: "halvtreds", ph: "hal-très", logic: "2,5 × 20 (moitié du 3e vingt)" },
+            { n: "60", dk: "tres", ph: "très", logic: "3 × 20 (trois vingts)" },
+            { n: "70", dk: "halvfjerds", ph: "hal-fyèrs", logic: "3,5 × 20 (moitié du 4e vingt)" },
+            { n: "80", dk: "firs", ph: "fiɐs", logic: "4 × 20 (quatre-vingts !)" },
+            { n: "90", dk: "halvfems", ph: "hal-fèms", logic: "4,5 × 20 (moitié du 5e vingt)" },
+            { n: "100", dk: "et hundrede", ph: "èt houn-rè-ðe", logic: "101 = hundrede og en" },
+            { n: "200", dk: "to hundrede", ph: "to houn-rè-ðe", logic: "Invariable au pluriel" },
+            { n: "1 000", dk: "et tusind", ph: "èt tou-sin", logic: "2 000 = to tusind" },
+            { n: "1 000 000", dk: "en million", ph: "én mi-lyon", logic: "2 000 000 = to millioner" }
+        ];
+
+        const countingOrdinals = [
+            { n: "1er", dk: "første", ph: "feur-ste" },
+            { n: "2e", dk: "anden / andet", speak: "anden, andet", ph: "a-nèn" },
+            { n: "3e", dk: "tredje", ph: "trèð-ye" },
+            { n: "4e", dk: "fjerde", ph: "fyè-ɐ" },
+            { n: "5e", dk: "femte", ph: "fèm-de" },
+            { n: "6e", dk: "sjette", ph: "syè-de" },
+            { n: "7e", dk: "syvende", ph: "su-vè-ne" },
+            { n: "8e", dk: "ottende", ph: "å-dè-ne" },
+            { n: "9e", dk: "niende", ph: "ni-è-ne" },
+            { n: "10e", dk: "tiende", ph: "ti-è-ne" }
+        ];
+
+        const coreGrammarRules = [
+            {
+                badge: "Noms & Articles",
+                title: "Les 2 genres : « en » (commun) et « et » (neutre)",
+                text: "En danois, il n'y a pas de masculin/féminin pour les objets, mais un genre commun (75% des mots, article « en ») et un genre neutre (25%, article « et »). Pour dire « le / la », on colle l'article à la fin du mot !",
+                examples: [
+                    { dk: "en hund ➔ hunden", speak: "en hund, hunden", fr: "un chien ➔ le chien" },
+                    { dk: "et hus ➔ huset", speak: "et hus, huset", fr: "une maison ➔ la maison" },
+                    { dk: "hunde ➔ hundene", speak: "hunde, hundene", fr: "des chiens ➔ les chiens" }
+                ]
+            },
+            {
+                badge: "Verbes & Temps",
+                title: "Infinitif (at) vs Présent (-r) ultra-simple",
+                text: "L'infinitif est précédé de « at » (prononcé 'o' ou 'a'). Au présent, ajoutez simplement « -r » : valable pour je, tu, il, nous, vous, ils !",
+                examples: [
+                    { dk: "at spise ➔ jeg spiser", speak: "at spise, jeg spiser", fr: "manger ➔ je mange" },
+                    { dk: "at bo ➔ hun bor", speak: "at bo, hun bor", fr: "habiter ➔ elle habite" },
+                    { dk: "at arbejde ➔ vi arbejder", speak: "at arbejde, vi arbejder", fr: "travailler ➔ nous travaillons" }
+                ]
+            },
+            {
+                badge: "Négation",
+                title: "Dire « ne … pas » avec « ikke »",
+                text: "Placez simplement « ikke » juste après le verbe conjugué (et après le pronom complément s'il y en a un).",
+                examples: [
+                    { dk: "Jeg forstår ikke.", speak: "Jeg forstår ikke", fr: "Je ne comprends pas." },
+                    { dk: "Han spiser ikke kød.", speak: "Han spiser ikke kød", fr: "Il ne mange pas de viande." },
+                    { dk: "Jeg kender det ikke.", speak: "Jeg kender det ikke", fr: "Je ne connais pas ça." }
+                ]
+            },
+            {
+                badge: "Questions & Ordre V2",
+                title: "Poser une question & Inversion du verbe",
+                text: "Pour une question ou si la phrase commence par un complément de temps/lieu (I dag = Aujourd'hui), le verbe reste TOUJOURS en 2e position (avant le sujet) !",
+                examples: [
+                    { dk: "Taler du dansk?", speak: "Taler du dansk?", fr: "Parles-tu danois ? (Verbe + Sujet)" },
+                    { dk: "Hvad koster det?", speak: "Hvad koster det?", fr: "Combien ça coûte ? (Hvad = Quoi)" },
+                    { dk: "I dag arbejder jeg hjemme.", speak: "I dag arbejder jeg hjemme", fr: "Aujourd'hui je travaille à la maison. ('arbejder' en n°2 !)" }
+                ]
+            }
+        ];
+
+        function switchGrammarTab(tabId) {
+            document.querySelectorAll('.gram-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`gram-panel-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.gram-subtab').forEach(b => {
+                b.className = "gram-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200";
+            });
+            const active = document.getElementById(`gram-tab-${tabId}`);
+            if (active) active.className = "gram-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-orange-50 text-[#FF5A00] border border-orange-200";
+        }
+
+        function fullNumberToDanish(num) {
+            const n = Math.max(0, Math.min(9999, Math.floor(Number(num) || 0)));
+            if (n <= 99) {
+                const w = numberToDanishWords(n);
+                const u = n % 10, t = Math.floor(n / 10) * 10;
+                const exp = n <= 20
+                    ? `Nombre de base (${n})`
+                    : u === 0
+                    ? `Dizaine : ${danishTens[t].tip}`
+                    : `${u} (${danishUnits[u]}) + og (et) + ${t} (${danishTens[t].word})`;
+                return { words: w, explain: exp };
+            }
+
+            let parts = [];
+            let explainParts = [];
+            const thousands = Math.floor(n / 1000);
+            const remAfterTh = n % 1000;
+            const hundreds = Math.floor(remAfterTh / 100);
+            const lastTwo = remAfterTh % 100;
+
+            if (thousands > 0) {
+                const thPrefix = thousands === 1 ? "et" : numberToDanishWords(thousands);
+                parts.push(`${thPrefix} tusind`);
+                explainParts.push(`${thousands} × 1000`);
+            }
+            if (hundreds > 0) {
+                const hPrefix = hundreds === 1 ? "et" : numberToDanishWords(hundreds);
+                parts.push(`${hPrefix} hundrede`);
+                explainParts.push(`${hundreds} × 100`);
+            }
+            if (lastTwo > 0) {
+                const prefixOg = (thousands > 0 || hundreds > 0) ? "og " : "";
+                parts.push(`${prefixOg}${numberToDanishWords(lastTwo)}`);
+                explainParts.push(`${lastTwo} (${numberToDanishWords(lastTwo)})`);
+            }
+
+            return {
+                words: parts.join(' '),
+                explain: explainParts.join(' + ')
+            };
+        }
+
+        function updateGrammarNumberConverter() {
+            const raw = document.getElementById('grammar-num-input')?.value;
+            const res = fullNumberToDanish(raw);
+            const dkEl = document.getElementById('grammar-num-danish');
+            const exEl = document.getElementById('grammar-num-explain');
+            if (dkEl) dkEl.innerText = res.words;
+            if (exEl) exEl.innerText = res.explain;
+        }
+
+        function speakConverterNumber(customRate = null) {
+            const txt = document.getElementById('grammar-num-danish')?.innerText;
+            if (txt) speakDanish(txt, customRate);
+        }
+
+        let currentPronounQuiz = null;
+        function nextPronounQuiz() {
+            const box = document.getElementById('grammar-pronoun-quiz');
+            if (!box) return;
+            currentPronounQuiz = pronounQuizBank[Math.floor(Math.random() * pronounQuizBank.length)];
+            const shuffled = [...currentPronounQuiz.choices].sort(() => Math.random() - 0.5);
+            box.innerHTML = `
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 font-extrabold text-slate-900 text-base">
+                    ${escapeHTML(currentPronounQuiz.q)}
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    ${shuffled.map(ch => `
+                        <button onclick="checkPronounQuiz('${escapeHTML(ch)}', this)" class="p-3 rounded-xl border-2 border-slate-200 hover:border-[#FF5A00] font-extrabold text-sm bg-white transition">
+                            ${escapeHTML(ch)}
+                        </button>
+                    `).join('')}
+                </div>
+                <div id="pronoun-quiz-fb" class="hidden"></div>
+            `;
+        }
+
+        function checkPronounQuiz(chosen, btnEl) {
+            const fb = document.getElementById('pronoun-quiz-fb');
+            if (!fb || !fb.classList.contains('hidden')) return;
+            const ok = chosen === currentPronounQuiz.answer;
+            btnEl.classList.replace('border-slate-200', ok ? 'border-emerald-500' : 'border-rose-500');
+            btnEl.classList.add(ok ? 'bg-emerald-50' : 'bg-rose-50');
+            const fullSentence = currentPronounQuiz.q.split('(')[0].replace('___', currentPronounQuiz.answer).trim();
+            speakDanish(fullSentence);
+            fb.classList.remove('hidden');
+            fb.innerHTML = `
+                <div class="p-3.5 rounded-xl ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'} border text-xs font-bold flex flex-wrap items-center justify-between gap-2">
+                    <span>${ok ? '✅ Exact !' : `❌ Réponse : ${escapeHTML(currentPronounQuiz.answer)}`} — ${escapeHTML(currentPronounQuiz.explain)}</span>
+                    <button onclick="nextPronounQuiz()" class="px-3 py-1.5 babbel-orange text-white rounded-lg font-extrabold">Question suivante ➔</button>
+                </div>
+            `;
+        }
+
+        function renderGrammarModule() {
+            // 1. Pronoms sujets
+            const subjBox = document.getElementById('grammar-subject-pronouns');
+            if (subjBox) {
+                subjBox.innerHTML = subjectPronounsData.map(p => `
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-lg font-extrabold text-[#FF5A00]">${escapeHTML(p.dk)}</span>
+                                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">[${escapeHTML(p.ph)}]</span>
+                                <span class="text-sm font-extrabold text-slate-800">= ${escapeHTML(p.fr)}</span>
+                            </div>
+                            <p class="text-xs font-bold text-slate-700">${escapeHTML(p.ex)} <span class="font-normal text-slate-500">(${escapeHTML(p.ex_fr)})</span></p>
+                            <p class="text-[11px] text-slate-500">💡 ${escapeHTML(p.tip)}</p>
+                        </div>
+                        <div class="flex flex-col gap-1 shrink-0">
+                            <button data-speak="${escapeHTML(p.ex)}" title="Écouter l'exemple" class="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-extrabold hover:border-[#FF5A00]">🔊</button>
+                            <button data-speak="${escapeHTML(p.ex)}" data-rate="0.5" title="Ralenti 0.5x" class="px-2 py-1 bg-amber-50 border border-amber-200 rounded-lg text-[11px] font-extrabold text-amber-900">🐢</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // 2. Tableau Sujet / Complément / Possessif
+            const tbody = document.getElementById('grammar-pronouns-table');
+            if (tbody) {
+                tbody.innerHTML = pronounsTableData.map(row => `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="py-2.5 pr-3 text-xs font-bold text-slate-500">${escapeHTML(row.fr)}</td>
+                        <td class="py-2.5 px-3">
+                            <button data-speak="${escapeHTML(row.subjSpeak)}" class="font-extrabold text-slate-900 hover:text-[#FF5A00] text-left">🔊 ${escapeHTML(row.subj)}</button>
+                        </td>
+                        <td class="py-2.5 px-3">
+                            <button data-speak="${escapeHTML(row.objSpeak)}" class="font-bold text-slate-700 hover:text-[#FF5A00] text-left">🔊 ${escapeHTML(row.obj)}</button>
+                        </td>
+                        <td class="py-2.5 pl-3">
+                            <button data-speak="${escapeHTML(row.possSpeak)}" class="font-semibold text-slate-700 hover:text-[#FF5A00] text-left">🔊 ${escapeHTML(row.poss)}</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            // 3. Chiffres 0-12
+            const c012 = document.getElementById('counting-0-12');
+            if (c012) {
+                c012.innerHTML = counting0to12.map(c => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-extrabold text-[#FF5A00] block">${escapeHTML(c.n)}</span>
+                            <span class="text-base font-extrabold text-slate-900">${escapeHTML(c.dk)}</span>
+                            <span class="block text-[11px] font-bold text-indigo-600">[${escapeHTML(c.ph)}]</span>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <button data-speak="${escapeHTML(c.speak || c.dk)}" class="px-2 py-1 bg-white border border-slate-200 rounded-lg text-xs hover:border-[#FF5A00]">🔊</button>
+                            <button data-speak="${escapeHTML(c.speak || c.dk)}" data-rate="0.5" class="px-2 py-0.5 bg-amber-50 border border-amber-200 rounded-lg text-[10px]">🐢</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // 4. Chiffres 13-20
+            const c1320 = document.getElementById('counting-13-20');
+            if (c1320) {
+                c1320.innerHTML = counting13to20.map(c => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-extrabold text-[#FF5A00] block">${escapeHTML(c.n)}</span>
+                            <span class="text-base font-extrabold text-slate-900">${escapeHTML(c.dk)}</span>
+                            <span class="block text-[11px] font-bold text-indigo-600">[${escapeHTML(c.ph)}]</span>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <button data-speak="${escapeHTML(c.dk)}" class="px-2 py-1 bg-white border border-slate-200 rounded-lg text-xs hover:border-[#FF5A00]">🔊</button>
+                            <button data-speak="${escapeHTML(c.dk)}" data-rate="0.5" class="px-2 py-0.5 bg-amber-50 border border-amber-200 rounded-lg text-[10px]">🐢</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // 5. Dizaines & grands nombres
+            const cTens = document.getElementById('counting-tens-big');
+            if (cTens) {
+                cTens.innerHTML = countingTensAndBig.map(c => `
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-extrabold text-[#FF5A00]">${escapeHTML(c.n)}</span>
+                                <span class="text-base font-extrabold text-slate-900">${escapeHTML(c.dk)}</span>
+                            </div>
+                            <span class="block text-[11px] font-bold text-indigo-600">[${escapeHTML(c.ph)}]</span>
+                            <span class="block text-[11px] text-slate-500 mt-0.5">${escapeHTML(c.logic)}</span>
+                        </div>
+                        <div class="flex flex-col gap-1 shrink-0">
+                            <button data-speak="${escapeHTML(c.dk)}" class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-xs hover:border-[#FF5A00]">🔊</button>
+                            <button data-speak="${escapeHTML(c.dk)}" data-rate="0.5" class="px-2 py-0.5 bg-amber-50 border border-amber-200 rounded-lg text-[10px]">🐢</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // 6. Ordinaux
+            const cOrd = document.getElementById('counting-ordinals');
+            if (cOrd) {
+                cOrd.innerHTML = countingOrdinals.map(c => `
+                    <button data-speak="${escapeHTML(c.speak || c.dk)}" class="p-3 rounded-xl bg-slate-50 hover:bg-orange-50 border border-slate-200 hover:border-[#FF5A00] text-left transition">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-extrabold text-[#FF5A00]">${escapeHTML(c.n)}</span>
+                            <span class="text-xs">🔊</span>
+                        </div>
+                        <span class="block font-extrabold text-sm text-slate-900">${escapeHTML(c.dk)}</span>
+                        <span class="block text-[10px] font-bold text-indigo-600">[${escapeHTML(c.ph)}]</span>
+                    </button>
+                `).join('');
+            }
+
+            // 7. Règles fondamentales
+            const rulesBox = document.getElementById('grammar-core-rules');
+            if (rulesBox) {
+                rulesBox.innerHTML = coreGrammarRules.map(r => `
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
+                        <div>
+                            <span class="text-[11px] font-extrabold uppercase text-[#FF5A00] bg-orange-50 px-2.5 py-0.5 rounded-md">${escapeHTML(r.badge)}</span>
+                            <h3 class="text-lg font-extrabold text-slate-900 mt-2">${escapeHTML(r.title)}</h3>
+                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHTML(r.text)}</p>
+                        </div>
+                        <div class="space-y-2 pt-2 border-t border-slate-100">
+                            ${r.examples.map(ex => `
+                                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+                                    <div>
+                                        <p class="font-extrabold text-sm text-slate-900">${escapeHTML(ex.dk)}</p>
+                                        <p class="text-xs text-slate-500">${escapeHTML(ex.fr)}</p>
+                                    </div>
+                                    <button data-speak="${escapeHTML(ex.speak)}" class="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs hover:border-[#FF5A00] shrink-0">🔊</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            updateGrammarNumberConverter();
+            nextPronounQuiz();
+        }
+
+        // ========================================================
         // 8. RENDU INTERFACE & EXPORT JSON
         // ========================================================
         function switchMainView(viewName) {
@@ -2322,16 +2941,16 @@ Génère exactement 4 éléments dans "items". Assure-toi que le danois est natu
             document.getElementById(`view-${viewName}`).classList.remove('hidden');
 
             document.querySelectorAll('.nav-btn').forEach(b => {
-                b.className = "nav-btn px-3.5 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100";
+                b.className = "nav-btn px-3 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-slate-100";
             });
             const activeNav = document.getElementById(`nav-${viewName}`);
-            if (activeNav) activeNav.className = "nav-btn px-3.5 py-2 rounded-lg font-bold text-sm bg-orange-50 text-[#FF5A00]";
+            if (activeNav) activeNav.className = "nav-btn px-3 py-2 rounded-lg font-bold text-sm bg-orange-50 text-[#FF5A00]";
 
             document.querySelectorAll('.mnav-btn').forEach(b => {
-                b.className = "mnav-btn flex flex-col items-center p-1 text-[11px] font-bold text-slate-500";
+                b.className = "mnav-btn flex flex-col items-center p-1 text-[10px] font-bold text-slate-500";
             });
             const activeMobile = document.getElementById(`mnav-${viewName}`);
-            if (activeMobile) activeMobile.className = "mnav-btn flex flex-col items-center p-1 text-[11px] font-bold text-[#FF5A00]";
+            if (activeMobile) activeMobile.className = "mnav-btn flex flex-col items-center p-1 text-[10px] font-bold text-[#FF5A00]";
 
             if (viewName === 'vocab') renderVocabList();
             if (viewName === 'oral-lab') syncSpeedControlsUI();
@@ -2407,6 +3026,7 @@ Génère exactement 4 éléments dans "items". Assure-toi que le danois est natu
 
         // Initialisation au chargement
         syncSpeedControlsUI();
+        renderGrammarModule();
         renderPhoneticsGuide();
         renderNumbersCheatSheet();
         loadAndSyncLessons();
